@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>TVCast · Панель керування</title>
+<style>
+:root{--bg:#101216;--sidebar:#14161b;--panel:#191c22;--line:#2b2e36;--text:#f2f3f5;--muted:#9399a6;--accent:#c5ef8a;--green:#8cdda9;--red:#f19c99;--amber:#e6ca88}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,a{-webkit-tap-highlight-color:transparent}button,input{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}button:disabled{cursor:wait;opacity:.55}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}h1,h2,h3,p{margin:0}button{color:inherit}a{color:inherit}button svg{pointer-events:none}[hidden]{display:none!important}
+.shell{display:grid;grid-template-columns:224px 1fr;min-height:100vh}.sidebar{background:var(--sidebar);border-right:1px solid var(--line);padding:32px 18px;display:flex;flex-direction:column;gap:42px;position:sticky;top:0;height:100vh}.brand{display:flex;align-items:center;gap:11px;padding:0 12px;font-size:22px;font-weight:750;letter-spacing:-.8px}.brand-mark{background:var(--accent);color:#1b2811;border-radius:11px;width:36px;height:36px;display:grid;place-items:center}.brand-mark svg{width:23px;height:23px}.nav-label,.eyebrow{font-size:10px;font-weight:650;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted)}.nav-label{padding:0 14px;margin-bottom:12px}.nav{display:grid;gap:7px}.nav button{border:0;background:none;text-align:left;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:9px;color:var(--muted);font-weight:550}.nav button:hover{background:#20232a;color:var(--text)}.nav button[aria-selected=true]{background:#c5ef8a12;color:var(--accent)}.nav button[aria-selected=true]::after{content:"";width:5px;height:5px;background:var(--accent);border-radius:50%;margin-left:auto}.sidebar-bottom{margin-top:auto;padding:15px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;display:grid;gap:6px}.local{display:flex;align-items:center;gap:7px}.dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;flex-shrink:0}.sidebar-bottom .dot{color:var(--accent)}
+.main{padding:36px 46px 24px;max-width:1530px;width:100%;margin:auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:26px;border-bottom:1px solid var(--line)}.breadcrumb{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:11px}.breadcrumb span:last-child{color:var(--text)}.badge{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:550;padding:6px 10px;border-radius:6px;background:#ffffff06;color:var(--muted);white-space:nowrap}.badge[data-tone=good]{color:var(--green);background:#8cdda90c}.badge[data-tone=bad]{color:var(--red);background:#f19c990c}.badge[data-tone=warn]{color:var(--amber);background:#e6ca880c}.page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin:34px 0 27px}h1{font-size:30px;font-weight:650;letter-spacing:-1px;line-height:1.25}.subtitle{color:var(--muted);margin-top:8px;font-size:13px}.date{color:var(--muted);font-size:12px;padding-top:8px}.play-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:20px}.panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}.launch{padding:28px;display:flex;flex-direction:column;justify-content:space-between;min-height:340px;position:relative}.launch::before{content:"";height:3px;background:linear-gradient(90deg,var(--accent),#c5ef8a00);position:absolute;top:0;left:0;right:0}.launch-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}.icon-box{width:39px;height:39px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;color:var(--muted);background:#ffffff03}.launch .icon-box{color:var(--accent);border-color:#c5ef8a30;background:#c5ef8a08}.launch h2{font-size:26px;letter-spacing:-.7px;font-weight:600;margin-top:24px}.launch p{color:var(--muted);font-size:13px;margin-top:7px}.url-label{display:block;font-size:11px;color:var(--muted);margin:25px 0 8px}.url-field{display:flex;align-items:center;gap:10px;background:#101216;border:1px solid #363b44;border-radius:9px;padding:0 13px;color:var(--muted);transition:border-color .15s}.url-field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px #c5ef8a0a}.url-field svg{width:17px;height:17px}.url-field input{min-width:0;width:100%;height:47px;border:0;background:none;color:var(--text);outline:none;font-size:13px}.url-field input::placeholder{color:#69717e}.form-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:15px}.formats{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px}.format{padding:4px 6px;border:1px solid var(--line);border-radius:4px}.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:#213213;font-weight:650;border:0;border-radius:8px;padding:11px 17px;white-space:nowrap;font-size:12px}.primary:hover{background:#d2f5a7}.primary svg{width:16px;height:16px}.error{border:1px solid #f19c9930;background:#f19c9908;color:var(--red);padding:12px 15px;border-radius:8px;font-size:12px;margin-bottom:20px;overflow-wrap:anywhere}
+.now{display:flex;flex-direction:column;padding:23px}.panel-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.4px;display:flex;align-items:center;justify-content:space-between;gap:10px}.screen-area{display:grid;place-items:center;flex:1;min-height:155px;padding:20px}.screen{width:145px;height:89px;border:1px solid #444a54;border-radius:9px;position:relative;background:radial-gradient(ellipse at 50% 90%,#c5ef8a12,transparent 80%),#12151a;display:grid;place-items:center;color:#566149}.screen::before{content:"";position:absolute;width:35px;height:1px;background:#515760;bottom:-10px}.screen::after{content:"";position:absolute;width:1px;height:9px;background:#515760;bottom:-9px}.screen svg{width:28px;height:28px}.screen[data-playing=true]{border-color:#9cb975;color:var(--accent);box-shadow:0 0 40px #c5ef8a08}.now h3{font-size:15px;font-weight:600}.now .source{color:var(--muted);font-size:11px;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-height:19px;margin:5px 0 17px;text-decoration:none}.now .source:hover{color:var(--text)}.now-bottom{border-top:1px solid var(--line);padding-top:13px;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px}.stop{background:none;border:1px solid #3b3438;border-radius:6px;color:#c4adb0;font-size:11px;display:flex;align-items:center;gap:6px;padding:6px 10px}.stop:hover{color:var(--red);border-color:var(--red)}.stop svg{width:12px;height:12px}.stop:disabled{cursor:default;opacity:.35}.section-label{display:flex;align-items:center;justify-content:space-between;margin:30px 0 13px}.section-label h2{font-size:13px;font-weight:550}.text-button{background:none;border:0;color:var(--muted);font-size:11px;display:flex;align-items:center;gap:6px;padding:4px}.text-button:hover{color:var(--accent)}.text-button svg{width:13px;height:13px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.metric{padding:19px 20px}.metric-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;gap:8px}.metric-top svg{width:17px;height:17px}.metric-value{font-size:20px;letter-spacing:-.5px;margin:17px 0 4px;font-weight:550}.metric-note{font-size:11px;color:var(--muted);overflow-wrap:anywhere}.metric-note code{font:inherit}.muted{color:var(--muted)}.footer{display:flex;justify-content:space-between;gap:15px;border-top:1px solid var(--line);margin-top:35px;padding-top:17px;font-size:10px;color:#767e8c}.footer span{display:flex;align-items:center;gap:6px}.footer svg{width:12px;height:12px}
+.refresh-button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:7px;display:flex;align-items:center;gap:7px;padding:9px 12px;font-size:11px}.refresh-button svg{width:14px;height:14px}.status-metrics .metric{min-height:147px}.detail{margin-top:23px}.detail-heading{padding:19px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:15px}.detail-heading h2{font-size:13px;font-weight:550}.detail-heading p{font-size:11px;color:var(--muted);margin-top:4px}.endpoint{display:flex;align-items:center;gap:14px;padding:19px 22px}.endpoint+.endpoint{border-top:1px solid var(--line)}.endpoint-info{flex:1;min-width:0}.endpoint-info h3{font-size:12px;font-weight:550}.endpoint-info code{font:11px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere;display:block;margin-top:5px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}th{font-size:10px;color:var(--muted);font-weight:500;padding:12px 22px;background:#ffffff02;white-space:nowrap}td{padding:16px 22px;border-top:1px solid var(--line);white-space:nowrap}td:first-child{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px}td .badge{padding:4px 7px}.empty{text-align:center;color:var(--muted);padding:28px}.status-footnote{color:var(--muted);font-size:11px;line-height:1.7;margin-top:13px;max-width:760px}
+@media(min-width:1500px){.main{padding:36px 60px}}@media(max-width:1100px){.shell{grid-template-columns:185px 1fr}.main{padding:27px}.sidebar{padding:27px 12px}.play-grid{grid-template-columns:minmax(0,1fr) 270px}.launch{padding:22px}.formats{gap:4px}.form-bottom{align-items:stretch;flex-direction:column}.primary{align-self:flex-start}.date{display:none}}@media(max-width:800px){.shell{grid-template-columns:1fr}.sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px 22px;flex-direction:row;align-items:center;justify-content:space-between;gap:15px}.brand{padding:0;font-size:20px}.brand-mark{width:31px;height:31px;border-radius:9px}.nav-label,.sidebar-bottom{display:none}.nav{display:flex;gap:6px}.nav button{padding:9px 11px;font-size:12px;gap:7px}.nav button[aria-selected=true]::after{display:none}.nav svg{width:17px;height:17px}.main{padding:24px}.topbar{padding-bottom:20px}.page-heading{margin:25px 0 22px}.play-grid{grid-template-columns:minmax(0,1.2fr) minmax(230px,1fr)}h1{font-size:27px}.metric{padding:16px}.metric-value{font-size:18px}.metrics{gap:10px}.form-bottom{flex-direction:column}}@media(max-width:600px){.main{padding:20px 16px}.sidebar{padding:15px 16px}.nav button{font-size:0;gap:0;padding:10px 14px}.nav svg{width:19px;height:19px}.play-grid{grid-template-columns:1fr}.launch{min-height:320px;padding:23px}.now{min-height:280px}.screen-area{min-height:125px}.form-bottom{flex-direction:row;align-items:center}.formats{font-size:9px}.format{padding:4px}.primary{padding:12px;font-size:11px}.metrics{grid-template-columns:1fr}.metric{padding:17px 20px}.metric-value{margin-top:10px}.status-metrics .metric{min-height:0}.topbar .badge{font-size:10px}.breadcrumb{font-size:11px;gap:8px}.page-heading{gap:12px}.page-heading h1{font-size:26px}.refresh-button{padding:8px;font-size:0;gap:0}.refresh-button svg{width:17px;height:17px}.endpoint{padding:16px;gap:10px}.endpoint .badge{font-size:9px;padding:5px 7px}.endpoint .icon-box{width:33px;height:33px}.detail-heading{padding:17px 16px}th,td{padding:12px 16px}.footer{font-size:9px}.footer span:last-child{max-width:55%;text-align:right}}
+.main,.panel{min-width:0}
+.session-controls{display:flex;align-items:center;gap:12px}.session-toggle{font-size:12px}.session-toggle[data-connected=true]{background:transparent;border:1px solid #463a3d;color:#d7b8ba}.session-toggle[data-connected=true]:hover{background:#f19c9908;border-color:var(--red)}.welcome-preview{position:relative;overflow:hidden;border-radius:8px;width:100%;aspect-ratio:16/9;background:#111720}.welcome-preview video{width:100%;height:100%;object-fit:cover;display:block}.welcome-clock{position:absolute;top:12px;left:15px;color:#f3eee4;display:grid;gap:2px;text-shadow:0 1px 5px #0005}.welcome-clock strong{font-size:22px;line-height:1.1;font-weight:500;letter-spacing:-1px}.welcome-clock span{font-size:8px;opacity:.7}.screen-area:has(.welcome-preview:not([hidden])){padding:17px 0}.channel-note{font-size:11px;color:var(--muted);margin-top:10px}.session-controls .date{padding:0}.now .source{font-size:11px}.progress{margin:-8px 0 15px}.progress input{width:100%;margin:0;accent-color:var(--accent);cursor:pointer}.progress-row{display:flex;align-items:center;gap:10px}.progress-row input{min-width:0;flex:1}.pause-button{display:grid;place-items:center;flex-shrink:0;width:32px;height:32px;border:1px solid var(--line);border-radius:7px;background:#ffffff03;color:var(--accent)}.pause-button:hover{background:#c5ef8a0c;border-color:#c5ef8a55}.pause-button svg{width:16px;height:16px}.progress-times{padding-left:42px;display:flex;justify-content:space-between;margin-top:4px;font:10px ui-monospace,monospace;color:var(--muted)}
+@media(max-width:600px){.session-controls{align-self:flex-start}.session-toggle{padding:10px;font-size:11px}.page-heading:has(.session-controls){flex-direction:column;gap:16px}.welcome-clock strong{font-size:25px}}
+.picture-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start}.picture-workspace{padding:22px}.picture-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;font-size:12px}.picture-heading span{color:var(--muted);font:10px ui-monospace,monospace}.picture-stage{position:relative;aspect-ratio:16/9;background:#000;border:1px solid #343943;border-radius:8px;overflow:hidden;touch-action:none}.picture-selection{position:absolute;left:50%;top:50%;width:95%;height:95%;transform:translate(-50%,-50%);border:1px solid var(--accent);cursor:move;user-select:none;background:#12161b;outline:none}.picture-selection:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.picture-selection::before,.picture-selection::after{content:"";position:absolute;width:7px;height:7px;border:1px solid var(--accent);background:#111b0e;top:-4px;left:-4px;z-index:2}.picture-selection::after{left:auto;right:-4px}.picture-selection img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;background:#000}.picture-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;color:#737e8b;text-align:center;padding:20px;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 39px,#ffffff03 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,#ffffff03 40px),#12161b}.picture-placeholder svg{width:30px;height:30px;color:var(--accent)}.picture-placeholder span{font-size:11px;max-width:210px}.resize-handle{position:absolute;right:-5px;bottom:-5px;width:12px;height:12px;background:var(--accent);border:2px solid #1c2813;cursor:nwse-resize;z-index:3}.picture-hint{font-size:11px;color:var(--muted);margin-top:14px;line-height:1.7}.picture-presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px}.picture-presets button{border:1px solid var(--line);border-radius:6px;background:#ffffff03;font-size:11px;padding:7px 10px}.picture-presets button:hover{color:var(--accent);border-color:#c5ef8a55}.picture-controls{padding:22px}.picture-controls h2{font-size:13px;font-weight:550;margin-bottom:22px}.picture-controls fieldset{border:0;padding:0;margin:0;min-width:0}.picture-control+.picture-control{margin-top:23px}.picture-control label{font-size:11px;color:var(--muted);display:block;margin-bottom:9px}.picture-input-row{display:flex;align-items:center;gap:12px}.picture-input-row input[type=range]{accent-color:var(--accent);min-width:0;width:100%;cursor:pointer}.picture-number{display:flex;align-items:center;gap:4px;border:1px solid #363b44;background:#101216;border-radius:6px;padding:6px 7px;flex-shrink:0;color:var(--muted);font-size:10px}.picture-number input{width:53px;background:none;color:var(--text);border:0;outline:none;font:12px ui-monospace,monospace}.picture-number:focus-within{border-color:var(--accent)}.picture-divider{border-top:1px solid var(--line);margin:24px 0 18px}.picture-controls .primary{width:100%;margin-top:18px}.picture-feedback{font-size:11px;color:var(--muted);min-height:18px;line-height:1.6}.picture-feedback[data-dirty=true]{color:var(--accent)}.picture-summary{display:flex;gap:16px;margin-top:16px;font:10px ui-monospace,monospace;color:var(--muted)}
+@media(max-width:1100px){.picture-grid{grid-template-columns:minmax(0,1fr)}.picture-controls fieldset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.picture-control+.picture-control{margin:0}.picture-controls h2,.picture-divider,.picture-controls .picture-feedback,.picture-controls .primary{grid-column:1/-1}.picture-divider{margin:0}.picture-controls .primary{width:auto;justify-self:start;margin:0}.picture-input-row{gap:7px}}@media(max-width:600px){.picture-workspace,.picture-controls{padding:17px}.picture-controls fieldset{grid-template-columns:1fr;gap:23px}.picture-summary{flex-wrap:wrap;gap:8px 15px}.picture-placeholder span{font-size:10px;max-width:170px}.picture-placeholder svg{width:22px;height:22px}.picture-heading{font-size:11px}.picture-presets{gap:6px}.picture-presets button{font-size:10px}.picture-number input{width:64px}.nav button{padding:10px 12px}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s,color .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="display:none"><defs>
+<symbol id="i-cast" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M3 13a8 8 0 0 1 8 8M3 17a4 4 0 0 1 4 4"/><path d="M3 21h.01" stroke-width="3"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-activity" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+<symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M8 21h8m-4-4v4"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01M15 6.5h3m-3 11h3"/></symbol>
+<symbol id="i-devices" viewBox="0 0 24 24"><rect x="3" y="4" width="14" height="11" rx="2"/><path d="M7 20h6m-3-5v5"/><rect x="16" y="11" width="5" height="10" rx="1.5"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 6-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m0 4 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0" transform="translate(1 1)"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 8a8 8 0 1 0 1 7m-1-12v5h-5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+</defs></svg>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"><svg aria-hidden="true"><use href="#i-cast"/></svg></span>TVCast</div>
+    <div><p class="nav-label">Робочий простір</p><nav class="nav" role="tablist" aria-label="Розділи">
+      <button id="tab-play" type="button" role="tab" aria-selected="true" aria-controls="view-play" data-tab="play"><svg aria-hidden="true"><use href="#i-grid"/></svg>Відтворення</button>
+      <button id="tab-image" type="button" role="tab" aria-selected="false" aria-controls="view-image" data-tab="image" tabindex="-1"><svg aria-hidden="true"><use href="#i-tv"/></svg>Зображення</button>
+      <button id="tab-status" type="button" role="tab" aria-selected="false" aria-controls="view-status" data-tab="status" tabindex="-1"><svg aria-hidden="true"><use href="#i-activity"/></svg>Статус</button>
+    </nav></div>
+    <div class="sidebar-bottom"><span class="local"><i class="dot"></i>Локальний простір</span><span>Panasonic · 40FS500</span></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div class="breadcrumb">Робочий простір <span>/</span><span id="breadcrumb">Відтворення</span></div><span class="badge" id="connection" role="status"><i class="dot"></i><span>З’єднання…</span></span></header>
+    <div class="error" id="error" role="alert" hidden></div>
+    <section id="view-play" role="tabpanel" aria-labelledby="tab-play">
+      <div class="page-heading"><div><h1>Ваш постійний ефір.</h1><p class="subtitle">Затишна заставка, улюблені відео та прямі трансляції.</p></div><div class="session-controls"><span class="date" id="date"></span><button class="primary session-toggle" id="session-toggle" type="button" disabled><svg aria-hidden="true"><use href="#i-cast"/></svg><span>Підключитись</span></button></div></div>
+      <div class="play-grid">
+        <form class="panel launch" id="cast-form">
+          <div><div class="launch-heading"><span class="eyebrow">Джерело каналу</span><span class="icon-box"><svg aria-hidden="true"><use href="#i-cast"/></svg></span></div><h2>Що додамо в ефір?</h2><p id="cast-hint">Підключіться до телевізора, щоб почати.</p></div>
+          <div><label class="url-label" for="url">Посилання на відео або стрім</label><div class="url-field"><svg aria-hidden="true"><use href="#i-link"/></svg><input id="url" type="url" required placeholder="https://www.twitch.tv/cs2_maincast" autocomplete="off" spellcheck="false"></div><div class="form-bottom"><div class="formats" aria-label="Підтримувані джерела"><span class="format">YouTube</span><span class="format">Twitch</span><span class="format">HLS / M3U8</span></div><button type="submit" class="primary" id="cast-button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>На телевізор</span></button></div></div>
+        </form>
+        <article class="panel now"><div class="panel-label">Ваш канал <span class="badge" id="play-badge"><i class="dot"></i><span>Перевірка</span></span></div><div class="screen-area"><div class="screen" id="screen" hidden><svg aria-hidden="true"><use href="#i-cast"/></svg></div><div class="welcome-preview" id="welcome-preview"><video autoplay muted loop playsinline poster="/assets/welcome.png" src="/assets/welcome.mp4?v=2" aria-label="Анімована вітальна заставка"></video><div class="welcome-clock"><strong id="welcome-time">—:—</strong><span id="welcome-date"></span></div></div></div><h3 id="now-title">Ваш канал готовий</h3><a class="source" id="now-source" target="_blank" rel="noopener noreferrer">Підключіться, щоб увімкнути заставку</a><div class="progress" id="progress" hidden><div class="progress-row"><button class="pause-button" type="button" id="pause-button" aria-label="Пауза" title="Пауза" disabled><svg aria-hidden="true"><use id="pause-icon" href="#i-pause"/></svg></button><input id="progress-range" type="range" min="0" max="1" step="1" value="0" aria-label="Позиція відео"></div><div class="progress-times"><span id="progress-time">0:00</span><span id="progress-duration">0:00</span></div></div><div class="now-bottom"><span>У черзі <strong id="queue-count">0</strong></span><button class="stop" type="button" id="stop-button" disabled><svg aria-hidden="true"><use href="#i-stop"/></svg>На заставку</button></div></article>
+      </div>
+      <div class="section-label"><h2>Ваш простір</h2><button class="text-button" type="button" data-tab="status">Деталі підключення <svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+      <div class="metrics">
+        <article class="panel metric"><div class="metric-top">Телевізор <svg aria-hidden="true"><use href="#i-tv"/></svg></div><p class="metric-value" id="tv-summary">Перевірка…</p><p class="metric-note">Panasonic 40FS500 · <code id="tv-ip">—</code></p></article>
+        <article class="panel metric"><div class="metric-top">Сервер TVCast <svg aria-hidden="true"><use href="#i-server"/></svg></div><p class="metric-value" id="server-summary">З’єднання…</p><p class="metric-note" id="server-ip">—</p></article>
+        <article class="panel metric"><div class="metric-top">Клієнти <svg aria-hidden="true"><use href="#i-devices"/></svg></div><p class="metric-value" id="clients-summary">—</p><p class="metric-note">Браузери та плеєри у вашій мережі</p></article>
+      </div>
+    </section>
+    <section id="view-image" role="tabpanel" aria-labelledby="tab-image" hidden>
+      <div class="page-heading"><div><h1>Налаштування зображення</h1><p class="subtitle">Впишіть кадр в екран і розташуйте його як зручно.</p></div></div>
+      <div class="picture-grid">
+        <article class="panel picture-workspace">
+          <div class="picture-heading"><strong>Попередній перегляд</strong><span>1920 × 1080 · 16:9</span></div>
+          <div class="picture-stage" id="picture-stage"><div class="picture-selection" id="picture-selection" tabindex="0" role="group" aria-label="Кадр: перетягуйте або рухайте стрілками клавіатури"><img id="preview-image" alt="Кадр поточного відео" draggable="false" hidden><div class="picture-placeholder" id="picture-placeholder"><svg aria-hidden="true"><use href="#i-cast"/></svg><span>Кадр з’явиться під час відтворення</span></div><span class="resize-handle" id="resize-handle" aria-hidden="true"></span></div></div>
+          <div class="picture-summary"><span id="picture-size">Масштаб 95%</span><span id="picture-position">X 0 · Y 0</span></div>
+          <p class="picture-hint">Перетягуйте кадр для зміни позиції, нижній правий кут — для зміни розміру. Пропорції зберігаються, вільний простір залишається чорним.</p>
+          <div class="picture-presets"><button type="button" id="picture-fit">Вписати на 100%</button><button type="button" id="picture-center">По центру</button><button type="button" id="picture-reset">Скинути до 95%</button></div>
+        </article>
+        <form class="panel picture-controls" id="picture-form"><h2>Розмір і позиція</h2><fieldset id="picture-fields" disabled>
+          <div class="picture-control"><label for="picture-scale">Масштаб</label><div class="picture-input-row"><input id="picture-scale" type="range" min="25" max="150" value="95"><span class="picture-number"><input id="picture-scale-value" type="number" min="25" max="150" step="1" value="95" aria-label="Масштаб, відсотки"><span>%</span></span></div></div>
+          <div class="picture-control"><label for="picture-x">Позиція X</label><div class="picture-input-row"><input id="picture-x" type="range" min="-960" max="960" value="0"><span class="picture-number"><input id="picture-x-value" type="number" min="-960" max="960" step="1" value="0" aria-label="Позиція X, пікселі"><span>px</span></span></div></div>
+          <div class="picture-control"><label for="picture-y">Позиція Y</label><div class="picture-input-row"><input id="picture-y" type="range" min="-540" max="540" value="0"><span class="picture-number"><input id="picture-y-value" type="number" min="-540" max="540" step="1" value="0" aria-label="Позиція Y, пікселі"><span>px</span></span></div></div>
+          <div class="picture-divider"></div><p class="picture-feedback" id="picture-feedback" role="status">Завантажуємо налаштування…</p><button class="primary" type="submit" id="picture-apply">Застосувати до телевізора</button>
+        </fieldset><p class="picture-hint">Початкові 95% залишають запас від обрізання країв телевізором. Зміни застосовуються всередині каналу, без відключення телевізора.</p></form>
+      </div>
+    </section>
+    <section id="view-status" role="tabpanel" aria-labelledby="tab-status" hidden>
+      <div class="page-heading"><div><h1>Усе під контролем.</h1><p class="subtitle">Телевізор, сервер і підключення в одному місці.</p></div><button type="button" class="refresh-button" id="refresh-button"><svg aria-hidden="true"><use href="#i-refresh"/></svg>Оновити</button></div>
+      <div class="metrics status-metrics">
+        <article class="panel metric"><div class="metric-top">Живлення телевізора <svg aria-hidden="true"><use href="#i-tv"/></svg></div><p class="metric-value" id="power-state">Перевірка…</p><p class="metric-note" id="power-note">Очікуємо відповідь телевізора</p></article>
+        <article class="panel metric"><div class="metric-top">Відтворення <svg aria-hidden="true"><use href="#i-play"/></svg></div><p class="metric-value" id="transport-state">—</p><p class="metric-note" id="transport-note">Стан медіаплеєра телевізора</p></article>
+        <article class="panel metric"><div class="metric-top">Час роботи TVCast <svg aria-hidden="true"><use href="#i-server"/></svg></div><p class="metric-value" id="uptime">—</p><p class="metric-note">Від останнього запуску сервера</p></article>
+      </div>
+      <article class="panel detail"><div class="detail-heading"><div><h2>Вузли мережі</h2><p>Адреси сервера та телевізора</p></div><span class="eyebrow">LAN</span></div><div class="endpoint"><span class="icon-box"><svg aria-hidden="true"><use href="#i-server"/></svg></span><div class="endpoint-info"><h3>Сервер TVCast</h3><code id="server-address">—</code></div><span class="badge" id="server-badge"><i class="dot"></i><span>Перевірка</span></span></div><div class="endpoint"><span class="icon-box"><svg aria-hidden="true"><use href="#i-tv"/></svg></span><div class="endpoint-info"><h3>Panasonic 40FS500</h3><code id="tv-address">—</code></div><span class="badge" id="tv-badge"><i class="dot"></i><span>Перевірка</span></span></div></article>
+      <article class="panel detail"><div class="detail-heading"><div><h2>Клієнти</h2><p>Пристрої, які зверталися до TVCast після його запуску</p></div><span class="badge" id="client-count">0</span></div><div class="table-wrap"><table><thead><tr><th scope="col">IP-адреса</th><th scope="col">Пристрій</th><th scope="col">Статус</th><th scope="col">Остання активність</th></tr></thead><tbody id="clients"><tr><td colspan="4" class="empty">Перевіряємо підключення…</td></tr></tbody></table></div></article>
+      <p class="status-footnote">Клієнт вважається активним, поки отримує відео або звертався до панелі протягом останніх 20 секунд. Цей Panasonic може повідомляти про вимкнений екран навіть під час перегляду. Якщо живлення не підтверджене, показуємо «Невідомо».</p>
+    </section>
+    <footer class="footer"><span><svg aria-hidden="true"><use href="#i-lock"/></svg>У вашій локальній мережі</span><span id="updated" aria-live="off">Оновлення кожні 5 секунд</span></footer>
+  </main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let refreshing = false;
+let posting = false;
+let latest = null;
+let imageDraft = null;
+let savedLayout = null;
+let drag = null;
+let seeking = false;
+let positionAt = 0;
+const imageDefaults = {scale:95,x:0,y:0};
+const imageLimits = {scale:[25,150],x:[-960,960],y:[-540,540]};
+const transportNames = {PLAYING:'Відтворення',STOPPED:'Зупинено',PAUSED_PLAYBACK:'На паузі',TRANSITIONING:'Завантаження',NO_MEDIA_PRESENT:'Немає медіа',PAUSED_RECORDING:'На паузі',RECORDING:'Запис'};
+function badge(id, label, tone='') {
+  const node = $(id);
+  node.querySelector('span').textContent = label;
+  node.dataset.tone = tone;
+}
+function selectTab(name, focus=false) {
+  document.querySelectorAll('[role=tab]').forEach(button => {
+    const active = button.dataset.tab === name;
+    button.setAttribute('aria-selected', String(active));
+    button.tabIndex = active ? 0 : -1;
+    if (active && focus) button.focus();
+  });
+  ['play','image','status'].forEach(tab => $(`view-${tab}`).hidden = tab !== name);
+  $('breadcrumb').textContent = {play:'Відтворення',image:'Зображення',status:'Статус'}[name];
+  if (name === 'image') refreshPreview();
+}
+document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => selectTab(button.dataset.tab)));
+document.querySelector('[role=tablist]').addEventListener('keydown', event => {
+  if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
+  event.preventDefault();
+  const tabs = ['play','image','status'];
+  const index = tabs.indexOf(document.querySelector('[role=tab][aria-selected=true]').dataset.tab);
+  const next = event.key === 'Home' ? 0 : event.key === 'End' ? 2 : (index + (['ArrowLeft','ArrowUp'].includes(event.key) ? 2 : 1)) % 3;
+  selectTab(tabs[next], true);
+});
+function imageIsDirty() {
+  return imageDraft && savedLayout && Object.keys(imageLimits).some(key => imageDraft[key] !== savedLayout[key]);
+}
+function renderImage() {
+  if (!imageDraft) return;
+  for (const key of Object.keys(imageLimits)) {
+    $(`picture-${key}`).value = imageDraft[key];
+    $(`picture-${key}-value`).value = imageDraft[key];
+  }
+  const frame = $('picture-selection');
+  frame.style.width = frame.style.height = `${imageDraft.scale}%`;
+  frame.style.left = `${50 + imageDraft.x / 1920 * 100}%`;
+  frame.style.top = `${50 + imageDraft.y / 1080 * 100}%`;
+  $('picture-size').textContent = `Масштаб ${imageDraft.scale}%`;
+  $('picture-position').textContent = `X ${imageDraft.x} · Y ${imageDraft.y}`;
+  $('picture-feedback').dataset.dirty = String(Boolean(imageIsDirty()));
+  $('picture-feedback').textContent = imageIsDirty() ? 'Є незастосовані зміни' : 'Налаштування збережено';
+}
+function editImage(values) {
+  if (!imageDraft || posting || latest?.busy) return;
+  for (const [key,value] of Object.entries(values)) {
+    if (Number.isFinite(value)) imageDraft[key] = Math.max(imageLimits[key][0],Math.min(imageLimits[key][1],Math.round(value)));
+  }
+  renderImage();
+}
+for (const key of Object.keys(imageLimits)) {
+  $(`picture-${key}`).addEventListener('input', event => editImage({[key]:Number(event.target.value)}));
+  $(`picture-${key}-value`).addEventListener('change', event => editImage({[key]:Number(event.target.value)}));
+}
+$('picture-fit').addEventListener('click', () => editImage({scale:100,x:0,y:0}));
+$('picture-center').addEventListener('click', () => editImage({x:0,y:0}));
+$('picture-reset').addEventListener('click', () => editImage(imageDefaults));
+$('picture-stage').addEventListener('pointerdown', event => {
+  if (!imageDraft || posting || latest?.busy || !event.target.closest('#picture-selection')) return;
+  event.preventDefault();
+  drag = {pointer:event.pointerId,clientX:event.clientX,clientY:event.clientY,initial:{...imageDraft},resize:event.target.id === 'resize-handle'};
+  $('picture-stage').setPointerCapture(event.pointerId);
+  $('picture-selection').focus({preventScroll:true});
+});
+$('picture-stage').addEventListener('pointermove', event => {
+  if (!drag || drag.pointer !== event.pointerId) return;
+  const bounds = $('picture-stage').getBoundingClientRect();
+  const dx = (event.clientX - drag.clientX) / bounds.width;
+  const dy = (event.clientY - drag.clientY) / bounds.height;
+  if (drag.resize) {
+    const delta = 200 * (Math.abs(dx) > Math.abs(dy) ? dx : dy);
+    const scale = Math.max(25,Math.min(150,Math.round(drag.initial.scale + delta)));
+    const change = (scale - drag.initial.scale) / 200;
+    editImage({scale,x:drag.initial.x + change * 1920,y:drag.initial.y + change * 1080});
+  } else editImage({x:drag.initial.x + dx * 1920,y:drag.initial.y + dy * 1080});
+});
+for (const name of ['pointerup','pointercancel','lostpointercapture']) $('picture-stage').addEventListener(name, () => drag = null);
+$('picture-selection').addEventListener('keydown', event => {
+  const moves = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  if (!imageDraft || !moves[event.key]) return;
+  event.preventDefault();
+  const [x,y] = moves[event.key];
+  editImage({x:imageDraft.x + x * (event.shiftKey ? 10 : 1),y:imageDraft.y + y * (event.shiftKey ? 10 : 1)});
+});
+function refreshPreview() {
+  if ($('view-image').hidden) return;
+  if (latest?.connected) $('preview-image').src = `/api/preview.jpg?t=${Date.now()}`;
+  else {
+    $('preview-image').hidden = true;
+    $('picture-placeholder').hidden = false;
+  }
+}
+$('preview-image').addEventListener('load', () => { $('preview-image').hidden = false; $('picture-placeholder').hidden = true; });
+$('preview-image').addEventListener('error', () => { $('preview-image').hidden = true; $('picture-placeholder').hidden = false; });
+function age(seconds) {
+  if (seconds < 10) return 'Щойно';
+  if (seconds < 60) return `${seconds} с тому`;
+  if (seconds < 3600) return `${Math.floor(seconds / 60)} хв тому`;
+  return `${Math.floor(seconds / 3600)} год тому`;
+}
+function renderClients(clients) {
+  const rows = clients.map(client => {
+    const row = document.createElement('tr');
+    [client.ip, client.player ? 'Телевізор / плеєр' : 'Браузер', '', client.streams ? 'Отримує відео' : age(client.last_seen_seconds)].forEach(value => {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.append(cell);
+    });
+    const state = document.createElement('span');
+    state.className = 'badge';
+    state.dataset.tone = client.connected ? 'good' : '';
+    const dot = document.createElement('i');
+    dot.className = 'dot';
+    state.append(dot, document.createTextNode(client.connected ? 'На зв’язку' : 'Неактивний'));
+    row.children[2].append(state);
+    return row;
+  });
+  $('clients').replaceChildren(...rows);
+  if (!rows.length) {
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = 4;
+    cell.className = 'empty';
+    cell.textContent = 'Ще немає підключень';
+    row.append(cell);
+    $('clients').append(row);
+  }
+  $('client-count').textContent = clients.length;
+  const active = clients.filter(client => client.connected).length;
+  $('clients-summary').textContent = `${active} на зв’язку`;
+}
+function updateControls() {
+  $('cast-button').disabled = posting || Boolean(latest?.busy) || !latest?.connected;
+  $('cast-button').querySelector('span').textContent = posting || latest?.busy ? 'Зачекайте…' : 'На телевізор';
+  $('stop-button').disabled = posting || !latest?.connected || !latest?.url;
+  $('session-toggle').disabled = posting || !latest || Boolean(latest.busy);
+  $('session-toggle').dataset.connected = String(Boolean(latest?.connected));
+  $('session-toggle').querySelector('span').textContent = latest?.connected ? 'Відключитись' : 'Підключитись';
+  $('picture-fields').disabled = posting || !imageDraft || Boolean(latest?.busy);
+  $('picture-apply').textContent = posting ? 'Застосовуємо…' : 'Застосувати до телевізора';
+  $('pause-button').disabled = posting || latest?.mode !== 'media' || !latest?.duration;
+  $('progress-range').disabled = posting;
+}
+function clock(seconds) {
+  const total = Math.max(0, Math.floor(seconds)), hours = Math.floor(total / 3600);
+  const rest = `${String(Math.floor(total % 3600 / 60)).padStart(hours ? 2 : 1,'0')}:${String(total % 60).padStart(2,'0')}`;
+  return hours ? `${hours}:${rest}` : rest;
+}
+function renderProgress() {
+  const duration = latest?.mode === 'media' ? latest.duration : null;
+  $('progress').hidden = !duration;
+  const pauseLabel = latest?.paused ? 'Продовжити' : 'Пауза';
+  $('pause-button').setAttribute('aria-label', pauseLabel);
+  $('pause-button').title = pauseLabel;
+  $('pause-icon').setAttribute('href', latest?.paused ? '#i-play' : '#i-pause');
+  if (!duration || seeking) return;
+  const position = Math.min(duration, latest.position + (latest.paused ? 0 : (Date.now() - positionAt) / 1000));
+  $('progress-range').max = Math.floor(duration);
+  $('progress-range').value = Math.floor(position);
+  $('progress-time').textContent = clock(position);
+  $('progress-duration').textContent = clock(duration);
+}
+function render(s) {
+  latest = s;
+  positionAt = Date.now();
+  if (s.layout) {
+    const dirty = imageIsDirty();
+    savedLayout = {...s.layout};
+    if (!dirty) { imageDraft = {...s.layout}; renderImage(); }
+  }
+  badge('connection','Сервер на зв’язку','good');
+  badge('server-badge','Доступний','good');
+  const powered = s.tv.power === 'on';
+  const playing = s.tv_state === 'PLAYING';
+  const transport = transportNames[s.tv_state] || (s.tv_state ? 'Інший стан' : 'Невідомо');
+  badge('tv-badge',s.tv_state ? 'На зв’язку' : s.tv.reachable ? 'Без керування' : 'Недоступний',s.tv_state ? 'good' : 'warn');
+  const channelNames = {disconnected:'Не підключено',welcome:'Заставка',loading:'Завантаження',media:'В ефірі'};
+  badge('play-badge',s.paused ? 'На паузі' : channelNames[s.mode] || 'Не підключено',s.connected ? s.paused || s.mode === 'loading' ? 'warn' : 'good' : '');
+  $('tv-summary').textContent = powered ? 'Увімкнений' : s.tv_state ? 'На зв’язку' : s.tv.reachable ? 'Керування недоступне' : 'Недоступний';
+  $('power-state').textContent = powered ? 'Увімкнений' : 'Невідомо';
+  $('power-note').textContent = powered ? 'Екран увімкнений' : s.tv_state ? 'Телевізор на зв’язку, стан екрана невідомий' : s.tv.reachable ? 'Мережа доступна, керування не відповідає' : 'Телевізор не відповідає в мережі';
+  $('transport-state').textContent = transport;
+  $('transport-note').textContent = s.busy ? 'TVCast запускає відтворення' : 'Стан медіаплеєра телевізора';
+  $('tv-ip').textContent = s.tv.host || 'Шукаємо…';
+  $('server-ip').textContent = s.server.host || 'Визначаємо адресу…';
+  $('server-summary').textContent = 'Працює';
+  $('server-address').textContent = s.server.url || 'Визначаємо адресу…';
+  $('tv-address').textContent = s.tv.control_url || 'Автоматичний пошук телевізора…';
+  const hours = Math.floor(s.uptime / 3600);
+  $('uptime').textContent = hours ? `${hours} год ${Math.floor(s.uptime % 3600 / 60)} хв` : `${Math.floor(s.uptime / 60)} хв`;
+  $('screen').dataset.playing = String(playing);
+  $('screen').hidden = s.mode !== 'media';
+  $('welcome-preview').hidden = s.mode === 'media';
+  $('now-title').textContent = s.busy ? 'Підключаємось…' : s.mode === 'media' ? s.source_title || 'Відео у вашому ефірі' : s.mode === 'loading' ? 'Готуємо нове джерело…' : s.connected ? 'Вітаємо вдома' : 'Ваш канал готовий';
+  $('cast-hint').textContent = s.connected ? 'Вставте посилання — заставка зміниться на відео.' : 'Спершу натисніть «Підключитись», щоб увімкнути канал.';
+  $('now-source').textContent = s.url || (s.connected ? 'Анімована заставка · тиха lo-fi музика' : 'Підключіться, щоб увімкнути заставку');
+  $('now-source').removeAttribute('href');
+  if (s.url && /^https?:\/\//i.test(s.url)) $('now-source').href = s.url;
+  $('now-source').title = s.url || '';
+  $('queue-count').textContent = s.queue_left;
+  if (s.error) { $('error').textContent = s.error; $('error').hidden = false; }
+  renderClients(s.clients);
+  $('updated').textContent = `Оновлено о ${new Date().toLocaleTimeString('uk-UA')} · кожні 5 с`;
+  updateControls();
+  renderProgress();
+  refreshPreview();
+}
+async function refresh() {
+  if (refreshing) return;
+  refreshing = true;
+  $('refresh-button').disabled = true;
+  try {
+    const response = await fetch('/api/status', {signal:AbortSignal.timeout(6000),cache:'no-store'});
+    if (!response.ok) throw new Error('status');
+    render(await response.json());
+  } catch {
+    badge('connection','Сервер недоступний','bad');
+    badge('server-badge','Недоступний','bad');
+    badge('tv-badge','Немає даних','warn');
+    badge('play-badge','Немає даних','warn');
+    $('server-summary').textContent = 'Немає зв’язку';
+    ['tv-summary','power-state','transport-state'].forEach(id => $(id).textContent = 'Невідомо');
+    $('power-note').textContent = 'Немає актуальних даних від сервера';
+    $('updated').textContent = 'Зв’язок втрачено · повторюємо кожні 5 с';
+  } finally {
+    refreshing = false;
+    $('refresh-button').disabled = false;
+  }
+}
+async function post(path, body={}) {
+  if (posting) return;
+  posting = true;
+  $('error').hidden = true;
+  updateControls();
+  try {
+    const response = await fetch(path, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Не вдалося виконати команду');
+    return result;
+  } catch (error) {
+    $('error').textContent = error.message === 'Failed to fetch' ? 'Немає зв’язку із сервером. Спробуйте ще раз.' : error.message;
+    $('error').hidden = false;
+  } finally {
+    posting = false;
+    updateControls();
+    refresh();
+  }
+}
+$('cast-form').addEventListener('submit', event => { event.preventDefault(); post('/api/cast',{url:$('url').value.trim()}); });
+$('stop-button').addEventListener('click', () => post('/api/stop'));
+$('pause-button').addEventListener('click', async () => {
+  const paused = !latest?.paused;
+  const result = await post('/api/pause', {paused});
+  if (result && latest) {
+    latest.position = Math.min(latest.duration, latest.position + (latest.paused ? 0 : (Date.now() - positionAt) / 1000));
+    latest.paused = paused;
+    positionAt = Date.now();
+    renderProgress();
+  }
+});
+$('progress-range').addEventListener('input', () => { seeking = true; $('progress-time').textContent = clock($('progress-range').value); });
+$('progress-range').addEventListener('change', async () => {
+  const position = Number($('progress-range').value);
+  if (await post('/api/seek',{position}) && latest) { latest.position = position; positionAt = Date.now(); }
+  seeking = false;
+  renderProgress();
+});
+$('session-toggle').addEventListener('click', () => post(latest?.connected ? '/api/disconnect' : '/api/connect'));
+$('refresh-button').addEventListener('click', refresh);
+$('picture-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const result = await post('/api/layout',{...imageDraft});
+  if (result) {
+    savedLayout = {...result.layout};
+    imageDraft = {...result.layout};
+    renderImage();
+    $('picture-feedback').textContent = result.applied ? 'Застосовано до поточного ефіру' : 'Збережено для наступного ефіру';
+  }
+});
+$('date').textContent = new Date().toLocaleDateString('uk-UA',{day:'numeric',month:'long',year:'numeric'});
+function updateWelcomeClock() {
+  const options = {timeZone:latest?.timezone || 'Europe/Berlin'};
+  $('welcome-time').textContent = new Date().toLocaleTimeString('uk-UA',{...options,hour:'2-digit',minute:'2-digit'});
+  $('welcome-date').textContent = new Date().toLocaleDateString('uk-UA',{...options,weekday:'long',day:'numeric',month:'long'});
+}
+updateWelcomeClock();
+setInterval(updateWelcomeClock,1000);
+setInterval(renderProgress,1000);
+refresh();
+setInterval(refresh,5000);
+</script>
+</body>
+</html>

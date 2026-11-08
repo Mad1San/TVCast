@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="uk">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TVCast</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header><div class="brand"><img src="icons/32.png" alt="" width="30" height="30"><strong>TVCast</strong></div><span class="status" id="status" role="status">З’єднання…</span></header>
+<main>
+  <p class="eyebrow">Відео з цієї вкладки</p><h1 id="page-title">Знаходимо ваш плеєр…</h1>
+  <p class="hint" id="hint">Перевіряємо відео, фрейми та мережеві джерела.</p>
+  <button class="primary" id="send" type="button" disabled>Відправити на сервер <span aria-hidden="true">↗</span></button>
+  <div class="section"><h2>Знайдені джерела <span id="count">0</span></h2><button id="scan" class="text" type="button">↻ Сканувати</button></div>
+  <div id="sources" class="sources" role="radiogroup" aria-label="Вибір відео"><p class="empty">Сканування…</p></div>
+  <p id="message" class="message" role="status" hidden></p>
+  <details id="settings"><summary>Адреса сервера</summary><form id="server-form"><label for="server">Ваш TVCast</label><div class="server-row"><input id="server" type="url" value="http://localhost:7730" required spellcheck="false" aria-label="Адреса сервера TVCast"><button type="submit">Зберегти</button></div></form></details>
+</main>
+<footer><span>Лише вибране відео → ваш сервер</span><button class="text" id="open-panel" type="button">Відкрити TVCast ↗</button></footer>
+<script src="popup.mjs" type="module"></script>
+</body></html>
