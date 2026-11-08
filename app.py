@@ -24,12 +24,13 @@ TV_CONTROL_URL = None
 TV_EVENT_URL = None
 PUBLIC_BASE_URL = None
 PORT = int(os.environ.get("PORT", "7730"))
-discovery = Discovery(os.environ.get("TVCAST_HOST", ""), "/data/tv.json", PORT)
+DATA = Path(__file__).with_name(".runtime")
+discovery = Discovery(os.environ.get("TVCAST_HOST") or socket.gethostname(), DATA / "tv.json", PORT)
 
 STREAM_PATH = "/stream.ts"
 STREAM_MIME = "video/mpeg"
 YT_FMT = "bv*[vcodec^=avc1]+ba[acodec^=mp4a]/bv*+ba/b"
-LAYOUT_FILE = Path("/data/layout.json")
+LAYOUT_FILE = DATA / "layout.json"
 DEFAULT_LAYOUT = {"scale": 95, "x": 0, "y": 0}
 ASSETS = Path(__file__).with_name("assets")
 
@@ -286,9 +287,9 @@ def make_source(url, settings):
                       "-re", "-stream_loop", "-1", "-i", str(ASSETS / "lofi.m4a")]
             audio_map = "1:a:0"
             clock = (tmp / "time.txt", tmp / "date.txt")
-            prefix = (f"drawtext=font='DejaVu Sans':textfile='{clock[0]}':reload=1:x=130:y=110:"
+            prefix = (f"drawtext=font='Helvetica':textfile='{clock[0]}':reload=1:x=130:y=110:"
                       "fontsize=82:fontcolor=0xf3eee4:shadowcolor=black@0.25:shadowx=2:shadowy=2,"
-                      f"drawtext=font='DejaVu Sans':textfile='{clock[1]}':reload=1:x=134:y=215:"
+                      f"drawtext=font='Helvetica':textfile='{clock[1]}':reload=1:x=134:y=215:"
                       "fontsize=24:fontcolor=white@0.72,")
             placeholder = Source(None, [], directory, None, clock)
             update_clock(placeholder)

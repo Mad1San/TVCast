@@ -93,7 +93,7 @@ async function api(path, body) {
       method:body === undefined ? 'GET' : 'POST',cache:'no-store',signal:AbortSignal.timeout(25000),
       ...(body === undefined ? {} : {headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),
     });
-  } catch { throw new Error('Сервер TVCast недоступний. Перевірте адресу та чи запущений Docker.'); }
+  } catch { throw new Error('Сервер TVCast недоступний. Перевірте адресу та чи запущений сервер.'); }
   let result;
   try { result = await response.json(); }
   catch { throw new Error('За цією адресою не знайдено API TVCast.'); }
