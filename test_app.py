@@ -28,6 +28,7 @@ class TwitchTests(unittest.TestCase):
         self.saved_state = app.state.copy()
         self.addCleanup(app.state.update, self.saved_state)
         self.handler = object.__new__(app.Handler)
+        self.handler.headers = {}
         self.handler.send_response = Mock()
         self.handler.send_header = Mock()
         self.handler.end_headers = Mock()
@@ -144,6 +145,36 @@ class TwitchTests(unittest.TestCase):
         self.assertTrue(app.state["paused"])
         self.assertEqual(app.state["start"], 120)
         self.assertIsNone(app.state["since"])
+
+
+class DlnaTests(unittest.TestCase):
+    def test_samsung_gets_dlna_streaming_flags(self):
+        with patch.multiple(app, TV_VENDOR="samsung", PUBLIC_BASE_URL="http://192.0.2.15:7730"), \
+                patch.object(app, "soap", return_value="") as soap, \
+                patch.dict(app.state, connected=False, gen=0):
+            app.start_playback("https://example.com/video.mp4")
+        meta = next(c.args[1] for c in soap.call_args_list if c.args[0] == "SetAVTransportURI")
+        self.assertIn("http-get:*:video/mpeg:DLNA.ORG_OP=00;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=0170", meta)
+
+    def test_panasonic_metadata_is_unchanged(self):
+        with patch.multiple(app, TV_VENDOR="panasonic", PUBLIC_BASE_URL="http://192.0.2.15:7730"), \
+                patch.object(app, "soap", return_value="") as soap, \
+                patch.dict(app.state, connected=False, gen=0):
+            app.start_playback("https://example.com/video.mp4")
+        meta = next(c.args[1] for c in soap.call_args_list if c.args[0] == "SetAVTransportURI")
+        self.assertIn('http-get:*:video/mpeg:*"', meta)
+
+    def test_head_answers_dlna_content_features_request(self):
+        handler = object.__new__(app.Handler)
+        handler.path = app.STREAM_PATH
+        handler.headers = {"getcontentFeatures.dlna.org": "1"}
+        handler.send_response = Mock()
+        handler.send_header = Mock()
+        handler.end_headers = Mock()
+        handler.do_HEAD()
+        headers = dict(c.args for c in handler.send_header.call_args_list)
+        self.assertEqual(headers["contentFeatures.dlna.org"], app.DLNA_FEATURES)
+        self.assertEqual(headers["transferMode.dlna.org"], "Streaming")
 
 
 class StatusTests(unittest.TestCase):

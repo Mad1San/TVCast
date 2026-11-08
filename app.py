@@ -22,6 +22,8 @@ from playout import ContinuousStream, Source, stop_process
 
 TV_CONTROL_URL = None
 TV_EVENT_URL = None
+TV_VENDOR = None
+TV_NAME = None
 PUBLIC_BASE_URL = None
 PORT = int(os.environ.get("PORT", "7730"))
 DATA = Path(__file__).with_name(".runtime")
@@ -29,6 +31,7 @@ discovery = Discovery(os.environ.get("TVCAST_HOST") or socket.gethostname(), DAT
 
 STREAM_PATH = "/stream.ts"
 STREAM_MIME = "video/mpeg"
+DLNA_FEATURES = "DLNA.ORG_OP=00;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000"
 YT_FMT = "bv*[vcodec^=avc1]+ba[acodec^=mp4a]/bv*+ba/b"
 LAYOUT_FILE = DATA / "layout.json"
 DEFAULT_LAYOUT = {"scale": 95, "x": 0, "y": 0}
@@ -97,13 +100,15 @@ def stream_output(settings, preview, audio, prefix=""):
 
 
 def refresh_network(force=False):
-    global TV_CONTROL_URL, TV_EVENT_URL, PUBLIC_BASE_URL
+    global TV_CONTROL_URL, TV_EVENT_URL, TV_VENDOR, TV_NAME, PUBLIC_BASE_URL
     network = discovery.refresh(force=force)
     tv = network.get("tv") or {}
     with state_lock:
         previous = (TV_CONTROL_URL, TV_EVENT_URL, PUBLIC_BASE_URL)
         TV_CONTROL_URL = tv.get("control_url")
         TV_EVENT_URL = tv.get("event_url")
+        TV_VENDOR = tv.get("vendor")
+        TV_NAME = tv.get("name")
         PUBLIC_BASE_URL = network["public_base_url"]
         if previous != (TV_CONTROL_URL, TV_EVENT_URL, PUBLIC_BASE_URL):
             tv_power.update(state="unknown", sid=None, expires=0, retry_at=0)
@@ -174,7 +179,7 @@ def status_snapshot():
             "layout": layout.copy(),
             "uptime": max(0, int(now - STARTED_AT)),
             "server": {"host": server_address.hostname, "url": PUBLIC_BASE_URL},
-            "tv": {"host": tv_address.hostname, "control_url": TV_CONTROL_URL,
+            "tv": {"host": tv_address.hostname, "name": TV_NAME, "control_url": TV_CONTROL_URL,
                    "reachable": reachable,
                    "power": "on" if screen_state == "on" else "unknown",
                    "reported_screen_state": screen_state},
@@ -390,13 +395,14 @@ def start_playback(url):
         state["connected"] = True
         state["busy"] = True
     stream_url = f"{PUBLIC_BASE_URL}{STREAM_PATH}?g={gen}"
+    features = DLNA_FEATURES if TV_VENDOR == "samsung" else "*"
     meta = (
         '<DIDL-Lite xmlns="urn:schemas-upnp-org:metadata-1-0/DIDL-Lite/" '
         'xmlns:dc="http://purl.org/dc/elements/1.1/" '
         'xmlns:upnp="urn:schemas-upnp-org:metadata-1-0/upnp/">'
         '<item id="0" parentID="-1" restricted="1"><dc:title>TVCast</dc:title>'
         '<upnp:class>object.item.videoItem</upnp:class>'
-        f'<res protocolInfo="http-get:*:{STREAM_MIME}:*">{stream_url}</res></item></DIDL-Lite>'
+        f'<res protocolInfo="http-get:*:{STREAM_MIME}:{features}">{stream_url}</res></item></DIDL-Lite>'
     )
     try:
         try:
@@ -572,7 +578,13 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", STREAM_MIME)
         self.send_header("Accept-Ranges", "none")
+        self._dlna_headers()
         self.end_headers()
+
+    def _dlna_headers(self):
+        if self.headers.get("getcontentFeatures.dlna.org") == "1":
+            self.send_header("contentFeatures.dlna.org", DLNA_FEATURES)
+            self.send_header("transferMode.dlna.org", "Streaming")
 
     def do_NOTIFY(self):
         if self.path != TV_EVENT_PATH:
@@ -663,6 +675,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(404, {"error": "Спершу підключіться до телевізора"})
         self.send_response(200)
         self.send_header("Content-Type", STREAM_MIME)
+        self._dlna_headers()
         self.end_headers()
         channel = ContinuousStream(channel_snapshot, make_source, source_finished, publish_source, update_clock)
         self._touch_client(1)

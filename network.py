@@ -10,6 +10,8 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
 NS = {"d": "urn:schemas-upnp-org:device-1-0"}
+VENDORS = ("panasonic", "samsung")
+SCAN_PORTS = {55000: "/dmr/ddd.xml", 9197: "/dmr"}
 
 
 def host_addresses(hostname):
@@ -64,23 +66,31 @@ def read_description(location):
 def describe_renderer(location):
     root, base = read_description(location)
     for renderer in root.findall(".//d:device", NS):
-        if "panasonic" not in renderer.findtext("d:manufacturer", default="", namespaces=NS).lower():
+        manufacturer = renderer.findtext("d:manufacturer", default="", namespaces=NS).lower()
+        vendor = next((name for name in VENDORS if name in manufacturer), None)
+        if not vendor:
             continue
         for service in renderer.findall("d:serviceList/d:service", NS):
             if service.findtext("d:serviceType", namespaces=NS) != "urn:schemas-upnp-org:service:AVTransport:1":
                 continue
             control = urljoin(base, service.findtext("d:controlURL", namespaces=NS))
             event = None
-            try:
-                remote, remote_base = read_description(urljoin(location, "/nrc/ddd.xml"))
-                for item in remote.findall(".//d:service", NS):
-                    if item.findtext("d:serviceType", namespaces=NS) == "urn:panasonic-com:service:p00NetworkControl:1":
-                        event = urljoin(remote_base, item.findtext("d:eventSubURL", namespaces=NS))
-            except (OSError, ET.ParseError):
-                pass
+            if vendor == "panasonic":
+                event = panasonic_event_url(location)
             return {"udn": renderer.findtext("d:UDN", namespaces=NS),
-                    "name": renderer.findtext("d:friendlyName", namespaces=NS),
+                    "name": renderer.findtext("d:friendlyName", namespaces=NS), "vendor": vendor,
                     "location": location, "control_url": control, "event_url": event}
+    return None
+
+
+def panasonic_event_url(location):
+    try:
+        remote, remote_base = read_description(urljoin(location, "/nrc/ddd.xml"))
+        for item in remote.findall(".//d:service", NS):
+            if item.findtext("d:serviceType", namespaces=NS) == "urn:panasonic-com:service:p00NetworkControl:1":
+                return urljoin(remote_base, item.findtext("d:eventSubURL", namespaces=NS))
+    except (OSError, ET.ParseError):
+        pass
     return None
 
 
@@ -88,11 +98,13 @@ def scan_locations(hostname):
     subnets = {ipaddress.ip_network(f"{address}/24", strict=False) for address in host_addresses(hostname)}
 
     def probe(address):
-        try:
-            with socket.create_connection((str(address), 55000), timeout=0.4):
-                return f"http://{address}:55000/dmr/ddd.xml"
-        except OSError:
-            return None
+        for port, path in SCAN_PORTS.items():
+            try:
+                with socket.create_connection((str(address), port), timeout=0.4):
+                    return f"http://{address}:{port}{path}"
+            except OSError:
+                pass
+        return None
 
     with ThreadPoolExecutor(max_workers=32) as pool:
         return [location for location in pool.map(probe, (ip for subnet in subnets for ip in subnet.hosts())) if location]
@@ -106,7 +118,7 @@ def find_renderer(previous=None, udn=None, hostname=None):
                 return current
         except (OSError, ET.ParseError):
             pass
-    found = []
+    found = {}
     locations = ssdp_locations()
     if not locations and hostname:
         locations = scan_locations(hostname)
@@ -116,8 +128,8 @@ def find_renderer(previous=None, udn=None, hostname=None):
         except (OSError, ET.ParseError):
             continue
         if current and (not udn or current["udn"] == udn):
-            found.append(current)
-    return found[0] if len(found) == 1 else None
+            found.setdefault(current["udn"], current)
+    return next(iter(found.values())) if len(found) == 1 else None
 
 
 class Discovery:

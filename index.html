@@ -45,7 +45,7 @@
       <button id="tab-image" type="button" role="tab" aria-selected="false" aria-controls="view-image" data-tab="image" tabindex="-1"><svg aria-hidden="true"><use href="#i-tv"/></svg>Зображення</button>
       <button id="tab-status" type="button" role="tab" aria-selected="false" aria-controls="view-status" data-tab="status" tabindex="-1"><svg aria-hidden="true"><use href="#i-activity"/></svg>Статус</button>
     </nav></div>
-    <div class="sidebar-bottom"><span class="local"><i class="dot"></i>Локальний простір</span><span>Panasonic · 40FS500</span></div>
+    <div class="sidebar-bottom"><span class="local"><i class="dot"></i>Локальний простір</span><span id="tv-model">Телевізор</span></div>
   </aside>
   <main class="main">
     <header class="topbar"><div class="breadcrumb">Робочий простір <span>/</span><span id="breadcrumb">Відтворення</span></div><span class="badge" id="connection" role="status"><i class="dot"></i><span>З’єднання…</span></span></header>
@@ -61,7 +61,7 @@
       </div>
       <div class="section-label"><h2>Ваш простір</h2><button class="text-button" type="button" data-tab="status">Деталі підключення <svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
       <div class="metrics">
-        <article class="panel metric"><div class="metric-top">Телевізор <svg aria-hidden="true"><use href="#i-tv"/></svg></div><p class="metric-value" id="tv-summary">Перевірка…</p><p class="metric-note">Panasonic 40FS500 · <code id="tv-ip">—</code></p></article>
+        <article class="panel metric"><div class="metric-top">Телевізор <svg aria-hidden="true"><use href="#i-tv"/></svg></div><p class="metric-value" id="tv-summary">Перевірка…</p><p class="metric-note"><span id="tv-name">Телевізор</span> · <code id="tv-ip">—</code></p></article>
         <article class="panel metric"><div class="metric-top">Сервер TVCast <svg aria-hidden="true"><use href="#i-server"/></svg></div><p class="metric-value" id="server-summary">З’єднання…</p><p class="metric-note" id="server-ip">—</p></article>
         <article class="panel metric"><div class="metric-top">Клієнти <svg aria-hidden="true"><use href="#i-devices"/></svg></div><p class="metric-value" id="clients-summary">—</p><p class="metric-note">Браузери та плеєри у вашій мережі</p></article>
       </div>
@@ -295,6 +295,7 @@ function render(s) {
   $('transport-state').textContent = transport;
   $('transport-note').textContent = s.busy ? 'TVCast запускає відтворення' : 'Стан медіаплеєра телевізора';
   $('tv-ip').textContent = s.tv.host || 'Шукаємо…';
+  $('tv-name').textContent = $('tv-model').textContent = s.tv.name || 'Телевізор';
   $('server-ip').textContent = s.server.host || 'Визначаємо адресу…';
   $('server-summary').textContent = 'Працює';
   $('server-address').textContent = s.server.url || 'Визначаємо адресу…';
