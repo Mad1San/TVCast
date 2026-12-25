@@ -1,10 +1,15 @@
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 import os
+import re
 import selectors
 import signal
 import subprocess
+import sys
 import threading
 import time
+
+from journal import describe
 
 
 def stop_process(process):
@@ -25,13 +30,58 @@ def stop_process(process):
             pass
 
 
+WARMUP_BLOCKS = 3
+
+
+class Stability:
+    """Per-second realtime speed of an ffmpeg run, parsed from `-progress pipe:2`; other stderr lines pass through.
+    The first seconds are skipped: encoder warm-up dips below realtime without visible lag."""
+    def __init__(self, stream):
+        self.samples = deque(maxlen=60)
+        self.errors = deque(maxlen=4)
+        self.thread = threading.Thread(target=self.watch, args=(stream,), daemon=True)
+        self.thread.start()
+
+    def watch(self, stream):
+        block, last, blocks = {}, None, 0
+        with stream:
+            for raw in stream:
+                line = raw.decode(errors="replace")
+                key, separator, value = line.strip().partition("=")
+                if not separator or not re.fullmatch(r"[a-z0-9_]+", key):
+                    sys.stderr.write(line)
+                    self.errors.append(line.strip())
+                    continue
+                block[key] = value
+                if key != "progress":
+                    continue
+                now = time.monotonic()
+                blocks += 1
+                if block.get("out_time_us", "").isdigit():
+                    position = int(block["out_time_us"]) / 1e6
+                    if last and now > last[0] and blocks > WARMUP_BLOCKS:
+                        self.samples.append((position - last[1]) / (now - last[0]))
+                    last = (now, position)
+                block = {}
+
+    def snapshot(self):
+        samples = list(self.samples)
+        if not samples:
+            return None
+        recent = samples[-5:]
+        return {"speed": round(sum(recent) / len(recent), 2), "stalls": sum(sample < 0.8 for sample in samples),
+                "samples": [round(sample, 2) for sample in samples]}
+
+
 class Source:
-    def __init__(self, process, processes, directory, preview, clock=None):
+    def __init__(self, process, processes, directory, preview, clock=None, stats=None, closers=()):
         self.process = process
         self.processes = processes
         self.directory = directory
         self.preview = preview
         self.clock = clock
+        self.stats = stats
+        self.closers = closers
         self.tail = b""
 
     def read(self):
@@ -43,12 +93,22 @@ class Source:
         self.tail = data[length:]
         return data[:length]
 
+    def failure(self):
+        code = self.process.wait()
+        if not code:
+            return None
+        if self.stats:
+            self.stats.thread.join(timeout=1)
+        return "\n".join(self.stats.errors if self.stats else ()) or f"ffmpeg завершився з кодом {code}"
+
     def close(self):
         for process in reversed(self.processes):
             stop_process(process)
         for process in self.processes:
             if process.stdout and not process.stdout.closed:
                 process.stdout.close()
+        for close in self.closers:
+            close()
         self.directory.cleanup()
 
 
@@ -118,7 +178,7 @@ class ContinuousStream:
                             welcome = add(None, layout)
                         if not old:
                             current = welcome
-                            self.publish(None, welcome.preview)
+                            self.publish(None, welcome)
                         settings = layout
                         generation = version
                         if url:
@@ -128,8 +188,8 @@ class ContinuousStream:
                             media = pending.result()
                             sources[media] = url
                             selector.register(media.process.stdout, selectors.EVENT_READ, media)
-                        except Exception:
-                            self.finished(generation, url, True)
+                        except Exception as exc:
+                            self.finished(generation, url, describe(exc))
                         pending = None
                     if time.monotonic() >= next_clock:
                         self.update_clock(welcome)
@@ -144,13 +204,13 @@ class ContinuousStream:
                                 remove(old)
                                 old = None
                                 current = welcome
-                                self.publish(None, welcome.preview)
+                                self.publish(None, welcome)
                             elif source is media:
-                                failed = source.process.wait() != 0
+                                failed = source.failure()
                                 remove(media)
                                 media = None
                                 current = welcome
-                                self.publish(None, welcome.preview)
+                                self.publish(None, welcome)
                                 self.finished(generation, url, failed)
                             else:
                                 raise RuntimeError("Вітальний канал перервався")
@@ -159,7 +219,7 @@ class ContinuousStream:
                             remove(old)
                             old = None
                             current = media
-                            self.publish(url, media.preview)
+                            self.publish(url, media)
                         if data and source is current:
                             self.process.stdin.write(data)
                             self.process.stdin.flush()

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {mediaType, providerURL, buildCandidates} from '../media.mjs';
+import {mediaType, providerURL, buildCandidates, preferMasters} from '../media.mjs';
 
 test('recognizes manifests and files with signed query strings and MIME-only sources', () => {
   assert.equal(mediaType('https://cdn.example/playlist.m3u8?token=abc'), 'hls');
@@ -71,6 +71,22 @@ test('does not reuse a previous document video after navigation', () => {
     {url:'https://cdn.example/old.m3u8',kind:'hls',frameId:0,documentId:'old'},
   ]);
   assert.equal(candidates.length,0);
+});
+
+test('master playlist outranks its fresher audio-only track but not the main player', () => {
+  const frames=[
+    {frameId:0,result:{url:'https://tv.example/live',videos:[{sources:['blob:https://tv.example/1'],playing:true,visible:true,area:400000}],resources:[],iframes:[]}},
+    {frameId:3,result:{url:'https://ads.example',videos:[],resources:[],iframes:[]}},
+  ];
+  const master='https://hls.example/stream/abc.m3u8';
+  const ad='https://ads.example/ad.m3u8';
+  const candidates=buildCandidates({url:'https://tv.example/live'},frames,[
+    {url:master,kind:'hls',frameId:0,time:1000},
+    {url:'https://hls.example/stream/audio.m3u8',kind:'hls',frameId:0,time:60000},
+    {url:ad,kind:'hls',frameId:3,time:60000},
+  ],60000);
+  assert.notEqual(candidates[0].url,master);
+  assert.equal(preferMasters(candidates,new Set([master,ad]))[0].url,master);
 });
 
 test('main playing iframe outranks a smaller simultaneously playing advertisement', () => {

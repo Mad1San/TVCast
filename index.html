@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,a{-webkit-tap-highlight-color:transparent}button,input{font:inherit}button,a{touch-action:manipulation}button{cursor:pointer}button:disabled{cursor:wait;opacity:.55}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}h1,h2,h3,p{margin:0}button{color:inherit}a{color:inherit}button svg{pointer-events:none}[hidden]{display:none!important}
 .shell{display:grid;grid-template-columns:224px 1fr;min-height:100vh}.sidebar{background:var(--sidebar);border-right:1px solid var(--line);padding:32px 18px;display:flex;flex-direction:column;gap:42px;position:sticky;top:0;height:100vh}.brand{display:flex;align-items:center;gap:11px;padding:0 12px;font-size:22px;font-weight:750;letter-spacing:-.8px}.brand-mark{background:var(--accent);color:#1b2811;border-radius:11px;width:36px;height:36px;display:grid;place-items:center}.brand-mark svg{width:23px;height:23px}.nav-label,.eyebrow{font-size:10px;font-weight:650;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted)}.nav-label{padding:0 14px;margin-bottom:12px}.nav{display:grid;gap:7px}.nav button{border:0;background:none;text-align:left;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:9px;color:var(--muted);font-weight:550}.nav button:hover{background:#20232a;color:var(--text)}.nav button[aria-selected=true]{background:#c5ef8a12;color:var(--accent)}.nav button[aria-selected=true]::after{content:"";width:5px;height:5px;background:var(--accent);border-radius:50%;margin-left:auto}.sidebar-bottom{margin-top:auto;padding:15px 12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;display:grid;gap:6px}.local{display:flex;align-items:center;gap:7px}.dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;flex-shrink:0}.sidebar-bottom .dot{color:var(--accent)}
 .main{padding:36px 46px 24px;max-width:1530px;width:100%;margin:auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:26px;border-bottom:1px solid var(--line)}.breadcrumb{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:11px}.breadcrumb span:last-child{color:var(--text)}.badge{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:550;padding:6px 10px;border-radius:6px;background:#ffffff06;color:var(--muted);white-space:nowrap}.badge[data-tone=good]{color:var(--green);background:#8cdda90c}.badge[data-tone=bad]{color:var(--red);background:#f19c990c}.badge[data-tone=warn]{color:var(--amber);background:#e6ca880c}.page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin:34px 0 27px}h1{font-size:30px;font-weight:650;letter-spacing:-1px;line-height:1.25}.subtitle{color:var(--muted);margin-top:8px;font-size:13px}.date{color:var(--muted);font-size:12px;padding-top:8px}.play-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:20px}.panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}.launch{padding:28px;display:flex;flex-direction:column;justify-content:space-between;min-height:340px;position:relative}.launch::before{content:"";height:3px;background:linear-gradient(90deg,var(--accent),#c5ef8a00);position:absolute;top:0;left:0;right:0}.launch-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}.icon-box{width:39px;height:39px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;color:var(--muted);background:#ffffff03}.launch .icon-box{color:var(--accent);border-color:#c5ef8a30;background:#c5ef8a08}.launch h2{font-size:26px;letter-spacing:-.7px;font-weight:600;margin-top:24px}.launch p{color:var(--muted);font-size:13px;margin-top:7px}.url-label{display:block;font-size:11px;color:var(--muted);margin:25px 0 8px}.url-field{display:flex;align-items:center;gap:10px;background:#101216;border:1px solid #363b44;border-radius:9px;padding:0 13px;color:var(--muted);transition:border-color .15s}.url-field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px #c5ef8a0a}.url-field svg{width:17px;height:17px}.url-field input{min-width:0;width:100%;height:47px;border:0;background:none;color:var(--text);outline:none;font-size:13px}.url-field input::placeholder{color:#69717e}.form-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:15px}.formats{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:10px}.format{padding:4px 6px;border:1px solid var(--line);border-radius:4px}.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:#213213;font-weight:650;border:0;border-radius:8px;padding:11px 17px;white-space:nowrap;font-size:12px}.primary:hover{background:#d2f5a7}.primary svg{width:16px;height:16px}.error{border:1px solid #f19c9930;background:#f19c9908;color:var(--red);padding:12px 15px;border-radius:8px;font-size:12px;margin-bottom:20px;overflow-wrap:anywhere}
-.now{display:flex;flex-direction:column;padding:23px}.panel-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.4px;display:flex;align-items:center;justify-content:space-between;gap:10px}.screen-area{display:grid;place-items:center;flex:1;min-height:155px;padding:20px}.screen{width:145px;height:89px;border:1px solid #444a54;border-radius:9px;position:relative;background:radial-gradient(ellipse at 50% 90%,#c5ef8a12,transparent 80%),#12151a;display:grid;place-items:center;color:#566149}.screen::before{content:"";position:absolute;width:35px;height:1px;background:#515760;bottom:-10px}.screen::after{content:"";position:absolute;width:1px;height:9px;background:#515760;bottom:-9px}.screen svg{width:28px;height:28px}.screen[data-playing=true]{border-color:#9cb975;color:var(--accent);box-shadow:0 0 40px #c5ef8a08}.now h3{font-size:15px;font-weight:600}.now .source{color:var(--muted);font-size:11px;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-height:19px;margin:5px 0 17px;text-decoration:none}.now .source:hover{color:var(--text)}.now-bottom{border-top:1px solid var(--line);padding-top:13px;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px}.stop{background:none;border:1px solid #3b3438;border-radius:6px;color:#c4adb0;font-size:11px;display:flex;align-items:center;gap:6px;padding:6px 10px}.stop:hover{color:var(--red);border-color:var(--red)}.stop svg{width:12px;height:12px}.stop:disabled{cursor:default;opacity:.35}.section-label{display:flex;align-items:center;justify-content:space-between;margin:30px 0 13px}.section-label h2{font-size:13px;font-weight:550}.text-button{background:none;border:0;color:var(--muted);font-size:11px;display:flex;align-items:center;gap:6px;padding:4px}.text-button:hover{color:var(--accent)}.text-button svg{width:13px;height:13px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.metric{padding:19px 20px}.metric-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;gap:8px}.metric-top svg{width:17px;height:17px}.metric-value{font-size:20px;letter-spacing:-.5px;margin:17px 0 4px;font-weight:550}.metric-note{font-size:11px;color:var(--muted);overflow-wrap:anywhere}.metric-note code{font:inherit}.muted{color:var(--muted)}.footer{display:flex;justify-content:space-between;gap:15px;border-top:1px solid var(--line);margin-top:35px;padding-top:17px;font-size:10px;color:#767e8c}.footer span{display:flex;align-items:center;gap:6px}.footer svg{width:12px;height:12px}
+.now{display:flex;flex-direction:column;padding:23px}.panel-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.4px;display:flex;align-items:center;justify-content:space-between;gap:10px}.screen-area{display:grid;place-items:center;flex:1;min-height:155px;padding:20px}.screen{width:145px;height:89px;border:1px solid #444a54;border-radius:9px;position:relative;background:radial-gradient(ellipse at 50% 90%,#c5ef8a12,transparent 80%),#12151a;display:grid;place-items:center;color:#566149}.screen::before{content:"";position:absolute;width:35px;height:1px;background:#515760;bottom:-10px}.screen::after{content:"";position:absolute;width:1px;height:9px;background:#515760;bottom:-9px}.screen svg{width:28px;height:28px}.screen[data-playing=true]{border-color:#9cb975;color:var(--accent);box-shadow:0 0 40px #c5ef8a08}.now h3{font-size:15px;font-weight:600}.now .source{color:var(--muted);font-size:11px;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-height:19px;margin:5px 0 17px;text-decoration:none}.now .source:hover{color:var(--text)}.now-bottom{border-top:1px solid var(--line);padding-top:13px;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px}.now-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;margin-bottom:12px}.now-meta select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;font-size:11px;padding:4px 6px;margin-left:6px}.now-meta select:disabled{opacity:.35}.stability[data-tone=good]{color:var(--green)}.stability[data-tone=warn]{color:var(--amber)}.stability[data-tone=bad]{color:var(--red)}.stability-body{padding:18px 22px 14px}.stability-chart{display:flex;align-items:flex-end;gap:2px;height:120px;position:relative;border-bottom:1px solid var(--line)}.stability-chart::after{content:"1.0×";position:absolute;left:0;right:0;bottom:calc(100% / 1.2);border-top:1px dashed var(--line);color:var(--muted);font-size:10px;text-align:right;line-height:14px;pointer-events:none}.stability-axis{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:6px}.stability-chart i{flex:1;min-height:2px;border-radius:2px 2px 0 0;background:var(--green)}.stability-chart i[data-tone=warn]{background:var(--amber)}.stability-chart i[data-tone=bad]{background:var(--red)}.stability-chart i:not([data-tone]){background:none}.stop{background:none;border:1px solid #3b3438;border-radius:6px;color:#c4adb0;font-size:11px;display:flex;align-items:center;gap:6px;padding:6px 10px}.stop:hover{color:var(--red);border-color:var(--red)}.stop svg{width:12px;height:12px}.stop:disabled{cursor:default;opacity:.35}.section-label{display:flex;align-items:center;justify-content:space-between;margin:30px 0 13px}.section-label h2{font-size:13px;font-weight:550}.text-button{background:none;border:0;color:var(--muted);font-size:11px;display:flex;align-items:center;gap:6px;padding:4px}.text-button:hover{color:var(--accent)}.text-button svg{width:13px;height:13px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.metric{padding:19px 20px}.metric-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;gap:8px}.metric-top svg{width:17px;height:17px}.metric-value{font-size:20px;letter-spacing:-.5px;margin:17px 0 4px;font-weight:550}.metric-note{font-size:11px;color:var(--muted);overflow-wrap:anywhere}.metric-note code{font:inherit}.muted{color:var(--muted)}.footer{display:flex;justify-content:space-between;gap:15px;border-top:1px solid var(--line);margin-top:35px;padding-top:17px;font-size:10px;color:#767e8c}.footer span{display:flex;align-items:center;gap:6px}.footer svg{width:12px;height:12px}
 .refresh-button{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:7px;display:flex;align-items:center;gap:7px;padding:9px 12px;font-size:11px}.refresh-button svg{width:14px;height:14px}.status-metrics .metric{min-height:147px}.detail{margin-top:23px}.detail-heading{padding:19px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:15px}.detail-heading h2{font-size:13px;font-weight:550}.detail-heading p{font-size:11px;color:var(--muted);margin-top:4px}.endpoint{display:flex;align-items:center;gap:14px;padding:19px 22px}.endpoint+.endpoint{border-top:1px solid var(--line)}.endpoint-info{flex:1;min-width:0}.endpoint-info h3{font-size:12px;font-weight:550}.endpoint-info code{font:11px ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--muted);overflow-wrap:anywhere;display:block;margin-top:5px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}th{font-size:10px;color:var(--muted);font-weight:500;padding:12px 22px;background:#ffffff02;white-space:nowrap}td{padding:16px 22px;border-top:1px solid var(--line);white-space:nowrap}td:first-child{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px}td .badge{padding:4px 7px}.empty{text-align:center;color:var(--muted);padding:28px}.status-footnote{color:var(--muted);font-size:11px;line-height:1.7;margin-top:13px;max-width:760px}
 @media(min-width:1500px){.main{padding:36px 60px}}@media(max-width:1100px){.shell{grid-template-columns:185px 1fr}.main{padding:27px}.sidebar{padding:27px 12px}.play-grid{grid-template-columns:minmax(0,1fr) 270px}.launch{padding:22px}.formats{gap:4px}.form-bottom{align-items:stretch;flex-direction:column}.primary{align-self:flex-start}.date{display:none}}@media(max-width:800px){.shell{grid-template-columns:1fr}.sidebar{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px 22px;flex-direction:row;align-items:center;justify-content:space-between;gap:15px}.brand{padding:0;font-size:20px}.brand-mark{width:31px;height:31px;border-radius:9px}.nav-label,.sidebar-bottom{display:none}.nav{display:flex;gap:6px}.nav button{padding:9px 11px;font-size:12px;gap:7px}.nav button[aria-selected=true]::after{display:none}.nav svg{width:17px;height:17px}.main{padding:24px}.topbar{padding-bottom:20px}.page-heading{margin:25px 0 22px}.play-grid{grid-template-columns:minmax(0,1.2fr) minmax(230px,1fr)}h1{font-size:27px}.metric{padding:16px}.metric-value{font-size:18px}.metrics{gap:10px}.form-bottom{flex-direction:column}}@media(max-width:600px){.main{padding:20px 16px}.sidebar{padding:15px 16px}.nav button{font-size:0;gap:0;padding:10px 14px}.nav svg{width:19px;height:19px}.play-grid{grid-template-columns:1fr}.launch{min-height:320px;padding:23px}.now{min-height:280px}.screen-area{min-height:125px}.form-bottom{flex-direction:row;align-items:center}.formats{font-size:9px}.format{padding:4px}.primary{padding:12px;font-size:11px}.metrics{grid-template-columns:1fr}.metric{padding:17px 20px}.metric-value{margin-top:10px}.status-metrics .metric{min-height:0}.topbar .badge{font-size:10px}.breadcrumb{font-size:11px;gap:8px}.page-heading{gap:12px}.page-heading h1{font-size:26px}.refresh-button{padding:8px;font-size:0;gap:0}.refresh-button svg{width:17px;height:17px}.endpoint{padding:16px;gap:10px}.endpoint .badge{font-size:9px;padding:5px 7px}.endpoint .icon-box{width:33px;height:33px}.detail-heading{padding:17px 16px}th,td{padding:12px 16px}.footer{font-size:9px}.footer span:last-child{max-width:55%;text-align:right}}
 .main,.panel{min-width:0}
@@ -19,6 +19,9 @@
 .picture-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start}.picture-workspace{padding:22px}.picture-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;font-size:12px}.picture-heading span{color:var(--muted);font:10px ui-monospace,monospace}.picture-stage{position:relative;aspect-ratio:16/9;background:#000;border:1px solid #343943;border-radius:8px;overflow:hidden;touch-action:none}.picture-selection{position:absolute;left:50%;top:50%;width:95%;height:95%;transform:translate(-50%,-50%);border:1px solid var(--accent);cursor:move;user-select:none;background:#12161b;outline:none}.picture-selection:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.picture-selection::before,.picture-selection::after{content:"";position:absolute;width:7px;height:7px;border:1px solid var(--accent);background:#111b0e;top:-4px;left:-4px;z-index:2}.picture-selection::after{left:auto;right:-4px}.picture-selection img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;background:#000}.picture-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;color:#737e8b;text-align:center;padding:20px;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 39px,#ffffff03 40px),repeating-linear-gradient(90deg,transparent,transparent 39px,#ffffff03 40px),#12161b}.picture-placeholder svg{width:30px;height:30px;color:var(--accent)}.picture-placeholder span{font-size:11px;max-width:210px}.resize-handle{position:absolute;right:-5px;bottom:-5px;width:12px;height:12px;background:var(--accent);border:2px solid #1c2813;cursor:nwse-resize;z-index:3}.picture-hint{font-size:11px;color:var(--muted);margin-top:14px;line-height:1.7}.picture-presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px}.picture-presets button{border:1px solid var(--line);border-radius:6px;background:#ffffff03;font-size:11px;padding:7px 10px}.picture-presets button:hover{color:var(--accent);border-color:#c5ef8a55}.picture-controls{padding:22px}.picture-controls h2{font-size:13px;font-weight:550;margin-bottom:22px}.picture-controls fieldset{border:0;padding:0;margin:0;min-width:0}.picture-control+.picture-control{margin-top:23px}.picture-control label{font-size:11px;color:var(--muted);display:block;margin-bottom:9px}.picture-input-row{display:flex;align-items:center;gap:12px}.picture-input-row input[type=range]{accent-color:var(--accent);min-width:0;width:100%;cursor:pointer}.picture-number{display:flex;align-items:center;gap:4px;border:1px solid #363b44;background:#101216;border-radius:6px;padding:6px 7px;flex-shrink:0;color:var(--muted);font-size:10px}.picture-number input{width:53px;background:none;color:var(--text);border:0;outline:none;font:12px ui-monospace,monospace}.picture-number:focus-within{border-color:var(--accent)}.picture-divider{border-top:1px solid var(--line);margin:24px 0 18px}.picture-controls .primary{width:100%;margin-top:18px}.picture-feedback{font-size:11px;color:var(--muted);min-height:18px;line-height:1.6}.picture-feedback[data-dirty=true]{color:var(--accent)}.picture-summary{display:flex;gap:16px;margin-top:16px;font:10px ui-monospace,monospace;color:var(--muted)}
 @media(max-width:1100px){.picture-grid{grid-template-columns:minmax(0,1fr)}.picture-controls fieldset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.picture-control+.picture-control{margin:0}.picture-controls h2,.picture-divider,.picture-controls .picture-feedback,.picture-controls .primary{grid-column:1/-1}.picture-divider{margin:0}.picture-controls .primary{width:auto;justify-self:start;margin:0}.picture-input-row{gap:7px}}@media(max-width:600px){.picture-workspace,.picture-controls{padding:17px}.picture-controls fieldset{grid-template-columns:1fr;gap:23px}.picture-summary{flex-wrap:wrap;gap:8px 15px}.picture-placeholder span{font-size:10px;max-width:170px}.picture-placeholder svg{width:22px;height:22px}.picture-heading{font-size:11px}.picture-presets{gap:6px}.picture-presets button{font-size:10px}.picture-number input{width:64px}.nav button{padding:10px 12px}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .15s,color .15s,border-color .15s}}
+.journal-heading{display:flex;gap:9px}.journal td{vertical-align:top}.journal td:last-child{white-space:pre-wrap;overflow-wrap:anywhere;min-width:260px;width:100%}.journal strong{display:block;font-weight:550}.journal .save-button{margin-top:9px}.journal .save-button:disabled{cursor:default}.journal small{display:block;color:var(--muted);font:11px/1.6 ui-monospace,monospace}
+.link-row{display:flex;align-items:center;gap:12px;padding:13px 22px}.link-row+.link-row{border-top:1px solid var(--line)}.link-info{flex:1;min-width:0}.link-info strong,.link-info span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.link-info strong{font-size:13px;font-weight:550}.link-info span{color:var(--muted);font-size:11px}.form-actions,.now-actions{display:flex;gap:8px}.save-button{background:none;border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:11px;padding:6px 12px;white-space:nowrap}.save-button:hover{border-color:var(--accent)}
+@media(max-width:600px){.link-row{flex-wrap:wrap}.link-info{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -35,6 +38,7 @@
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
 <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 8a8 8 0 1 0 1 7m-1-12v5h-5"/></symbol>
+<symbol id="i-journal" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
 </defs></svg>
 <div class="shell">
@@ -44,6 +48,7 @@
       <button id="tab-play" type="button" role="tab" aria-selected="true" aria-controls="view-play" data-tab="play"><svg aria-hidden="true"><use href="#i-grid"/></svg>Відтворення</button>
       <button id="tab-image" type="button" role="tab" aria-selected="false" aria-controls="view-image" data-tab="image" tabindex="-1"><svg aria-hidden="true"><use href="#i-tv"/></svg>Зображення</button>
       <button id="tab-status" type="button" role="tab" aria-selected="false" aria-controls="view-status" data-tab="status" tabindex="-1"><svg aria-hidden="true"><use href="#i-activity"/></svg>Статус</button>
+      <button id="tab-journal" type="button" role="tab" aria-selected="false" aria-controls="view-journal" data-tab="journal" tabindex="-1"><svg aria-hidden="true"><use href="#i-journal"/></svg>Журнал</button>
     </nav></div>
     <div class="sidebar-bottom"><span class="local"><i class="dot"></i>Локальний простір</span><span id="tv-model">Телевізор</span></div>
   </aside>
@@ -55,10 +60,12 @@
       <div class="play-grid">
         <form class="panel launch" id="cast-form">
           <div><div class="launch-heading"><span class="eyebrow">Джерело каналу</span><span class="icon-box"><svg aria-hidden="true"><use href="#i-cast"/></svg></span></div><h2>Що додамо в ефір?</h2><p id="cast-hint">Підключіться до телевізора, щоб почати.</p></div>
-          <div><label class="url-label" for="url">Посилання на відео або стрім</label><div class="url-field"><svg aria-hidden="true"><use href="#i-link"/></svg><input id="url" type="url" required placeholder="https://www.twitch.tv/cs2_maincast" autocomplete="off" spellcheck="false"></div><div class="form-bottom"><div class="formats" aria-label="Підтримувані джерела"><span class="format">YouTube</span><span class="format">Twitch</span><span class="format">HLS / M3U8</span></div><button type="submit" class="primary" id="cast-button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>На телевізор</span></button></div></div>
+          <div><label class="url-label" for="url">Посилання на відео або стрім</label><div class="url-field"><svg aria-hidden="true"><use href="#i-link"/></svg><input id="url" type="url" required placeholder="https://www.twitch.tv/cs2_maincast" autocomplete="off" spellcheck="false"></div><label class="url-label" for="link-name">Назва (необов’язково)</label><div class="url-field"><input id="link-name" type="text" maxlength="200" placeholder="Наприклад, CS2 Maincast" autocomplete="off"></div><div class="form-bottom"><div class="formats" aria-label="Підтримувані джерела"><span class="format">YouTube</span><span class="format">Twitch</span><span class="format">HLS / M3U8</span></div><div class="form-actions"><button type="button" class="save-button" id="save-link">Зберегти</button><button type="submit" class="primary" id="cast-button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>На телевізор</span></button></div></div></div>
         </form>
-        <article class="panel now"><div class="panel-label">Ваш канал <span class="badge" id="play-badge"><i class="dot"></i><span>Перевірка</span></span></div><div class="screen-area"><div class="screen" id="screen" hidden><svg aria-hidden="true"><use href="#i-cast"/></svg></div><div class="welcome-preview" id="welcome-preview"><video autoplay muted loop playsinline poster="/assets/welcome.png" src="/assets/welcome.mp4?v=2" aria-label="Анімована вітальна заставка"></video><div class="welcome-clock"><strong id="welcome-time">—:—</strong><span id="welcome-date"></span></div></div></div><h3 id="now-title">Ваш канал готовий</h3><a class="source" id="now-source" target="_blank" rel="noopener noreferrer">Підключіться, щоб увімкнути заставку</a><div class="progress" id="progress" hidden><div class="progress-row"><button class="pause-button" type="button" id="pause-button" aria-label="Пауза" title="Пауза" disabled><svg aria-hidden="true"><use id="pause-icon" href="#i-pause"/></svg></button><input id="progress-range" type="range" min="0" max="1" step="1" value="0" aria-label="Позиція відео"></div><div class="progress-times"><span id="progress-time">0:00</span><span id="progress-duration">0:00</span></div></div><div class="now-bottom"><span>У черзі <strong id="queue-count">0</strong></span><button class="stop" type="button" id="stop-button" disabled><svg aria-hidden="true"><use href="#i-stop"/></svg>На заставку</button></div></article>
+        <article class="panel now"><div class="panel-label">Ваш канал <span class="badge" id="play-badge"><i class="dot"></i><span>Перевірка</span></span></div><div class="screen-area"><div class="screen" id="screen" hidden><svg aria-hidden="true"><use href="#i-cast"/></svg></div><div class="welcome-preview" id="welcome-preview"><video autoplay muted loop playsinline poster="/assets/welcome.png" src="/assets/welcome.mp4?v=2" aria-label="Анімована вітальна заставка"></video><div class="welcome-clock"><strong id="welcome-time">—:—</strong><span id="welcome-date"></span></div></div></div><h3 id="now-title">Ваш канал готовий</h3><a class="source" id="now-source" target="_blank" rel="noopener noreferrer">Підключіться, щоб увімкнути заставку</a><div class="progress" id="progress" hidden><div class="progress-row"><button class="pause-button" type="button" id="pause-button" aria-label="Пауза" title="Пауза" disabled><svg aria-hidden="true"><use id="pause-icon" href="#i-pause"/></svg></button><input id="progress-range" type="range" min="0" max="1" step="1" value="0" aria-label="Позиція відео"></div><div class="progress-times"><span id="progress-time">0:00</span><span id="progress-duration">0:00</span></div></div><div class="now-meta"><label>Якість<select id="quality"><option value="">Авто</option><option value="2160">4K</option><option value="1440">1440p</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></label><span class="stability" id="stability" title="Швидкість формування потоку відносно реального часу за останні 5 с; просідання — секунди нижче 0.8× за останню хвилину">Потік —</span></div><div class="now-bottom"><span>У черзі <strong id="queue-count">0</strong></span><div class="now-actions"><button class="save-button" type="button" id="save-current" disabled>Зберегти</button><button class="stop" type="button" id="stop-button" disabled><svg aria-hidden="true"><use href="#i-stop"/></svg>На заставку</button></div></div></article>
       </div>
+      <div class="section-label"><h2>Збережені посилання</h2></div>
+      <article class="panel" id="links"></article>
       <div class="section-label"><h2>Ваш простір</h2><button class="text-button" type="button" data-tab="status">Деталі підключення <svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
       <div class="metrics">
         <article class="panel metric"><div class="metric-top">Телевізор <svg aria-hidden="true"><use href="#i-tv"/></svg></div><p class="metric-value" id="tv-summary">Перевірка…</p><p class="metric-note"><span id="tv-name">Телевізор</span> · <code id="tv-ip">—</code></p></article>
@@ -91,9 +98,14 @@
         <article class="panel metric"><div class="metric-top">Відтворення <svg aria-hidden="true"><use href="#i-play"/></svg></div><p class="metric-value" id="transport-state">—</p><p class="metric-note" id="transport-note">Стан медіаплеєра телевізора</p></article>
         <article class="panel metric"><div class="metric-top">Час роботи TVCast <svg aria-hidden="true"><use href="#i-server"/></svg></div><p class="metric-value" id="uptime">—</p><p class="metric-note">Від останнього запуску сервера</p></article>
       </div>
+      <article class="panel detail"><div class="detail-heading"><div><h2>Стабільність потоку</h2><p>Швидкість формування потоку щосекунди за останню хвилину; 1.0× — встигає в реальному часі</p></div><span class="stability" id="stability-detail">—</span></div><div class="stability-body"><div class="stability-chart" id="stability-chart" role="img" aria-label="Швидкість потоку за останню хвилину"></div><div class="stability-axis"><span>60 с тому</span><span>зараз</span></div></div></article>
       <article class="panel detail"><div class="detail-heading"><div><h2>Вузли мережі</h2><p>Адреси сервера та телевізора</p></div><span class="eyebrow">LAN</span></div><div class="endpoint"><span class="icon-box"><svg aria-hidden="true"><use href="#i-server"/></svg></span><div class="endpoint-info"><h3>Сервер TVCast</h3><code id="server-address">—</code></div><span class="badge" id="server-badge"><i class="dot"></i><span>Перевірка</span></span></div><div class="endpoint"><span class="icon-box"><svg aria-hidden="true"><use href="#i-tv"/></svg></span><div class="endpoint-info"><h3>Panasonic 40FS500</h3><code id="tv-address">—</code></div><span class="badge" id="tv-badge"><i class="dot"></i><span>Перевірка</span></span></div></article>
       <article class="panel detail"><div class="detail-heading"><div><h2>Клієнти</h2><p>Пристрої, які зверталися до TVCast після його запуску</p></div><span class="badge" id="client-count">0</span></div><div class="table-wrap"><table><thead><tr><th scope="col">IP-адреса</th><th scope="col">Пристрій</th><th scope="col">Статус</th><th scope="col">Остання активність</th></tr></thead><tbody id="clients"><tr><td colspan="4" class="empty">Перевіряємо підключення…</td></tr></tbody></table></div></article>
       <p class="status-footnote">Клієнт вважається активним, поки отримує відео або звертався до панелі протягом останніх 20 секунд. Цей Panasonic може повідомляти про вимкнений екран навіть під час перегляду. Якщо живлення не підтверджене, показуємо «Невідомо».</p>
+    </section>
+    <section id="view-journal" role="tabpanel" aria-labelledby="tab-journal" hidden>
+      <div class="page-heading"><div><h1>Журнал</h1><p class="subtitle">Що надсилали, яким шляхом воно пішло і чому зупинилось.</p></div><button type="button" class="session-toggle primary" id="journal-clear" data-connected="true">Очистити</button></div>
+      <article class="panel detail journal"><div class="table-wrap"><table><thead><tr><th scope="col">Час</th><th scope="col">Подія</th><th scope="col">Деталі</th></tr></thead><tbody id="journal"></tbody></table></div></article>
     </section>
     <footer class="footer"><span><svg aria-hidden="true"><use href="#i-lock"/></svg>У вашій локальній мережі</span><span id="updated" aria-live="off">Оновлення кожні 5 секунд</span></footer>
   </main>
@@ -123,17 +135,18 @@ function selectTab(name, focus=false) {
     button.tabIndex = active ? 0 : -1;
     if (active && focus) button.focus();
   });
-  ['play','image','status'].forEach(tab => $(`view-${tab}`).hidden = tab !== name);
-  $('breadcrumb').textContent = {play:'Відтворення',image:'Зображення',status:'Статус'}[name];
+  ['play','image','status','journal'].forEach(tab => $(`view-${tab}`).hidden = tab !== name);
+  $('breadcrumb').textContent = {play:'Відтворення',image:'Зображення',status:'Статус',journal:'Журнал'}[name];
   if (name === 'image') refreshPreview();
+  if (name === 'journal') refreshJournal();
 }
 document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => selectTab(button.dataset.tab)));
 document.querySelector('[role=tablist]').addEventListener('keydown', event => {
   if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
   event.preventDefault();
-  const tabs = ['play','image','status'];
+  const tabs = ['play','image','status','journal'];
   const index = tabs.indexOf(document.querySelector('[role=tab][aria-selected=true]').dataset.tab);
-  const next = event.key === 'Home' ? 0 : event.key === 'End' ? 2 : (index + (['ArrowLeft','ArrowUp'].includes(event.key) ? 2 : 1)) % 3;
+  const next = event.key === 'Home' ? 0 : event.key === 'End' ? 3 : (index + (['ArrowLeft','ArrowUp'].includes(event.key) ? 3 : 1)) % 4;
   selectTab(tabs[next], true);
 });
 function imageIsDirty() {
@@ -242,10 +255,59 @@ function renderClients(clients) {
   const active = clients.filter(client => client.connected).length;
   $('clients-summary').textContent = `${active} на зв’язку`;
 }
+async function refreshJournal() {
+  if ($('view-journal').hidden) return;
+  try {
+    const response = await fetch('/api/journal', {signal:AbortSignal.timeout(6000),cache:'no-store'});
+    if (!response.ok) return;
+    renderJournal((await response.json()).entries);
+  } catch {}
+}
+let savedLinks = new Set();
+function renderJournal(entries) {
+  const rows = entries.map(entry => {
+    const row = document.createElement('tr');
+    const [time,event,detail] = Array.from({length:3}, () => row.appendChild(document.createElement('td')));
+    time.textContent = new Date(entry.time * 1000).toLocaleString('uk-UA',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const state = document.createElement('span');
+    state.className = 'badge';
+    state.dataset.tone = {ok:'good',error:'bad'}[entry.level] || '';
+    state.textContent = entry.event;
+    event.append(state);
+    for (const [tag,value] of [['strong',entry.title],['small',entry.url],['small',entry.detail]]) {
+      if (value) detail.appendChild(document.createElement(tag)).textContent = value;
+    }
+    if (entry.link) {
+      const save = detail.appendChild(document.createElement('button'));
+      const saved = savedLinks.has(entry.link.url);
+      save.type = 'button';
+      save.className = 'save-button';
+      save.disabled = saved;
+      save.textContent = saved ? '★ Збережено' : '☆ Зберегти';
+      save.title = entry.link.url;
+      save.addEventListener('click', async () => {
+        const name = window.prompt('Назва посилання', entry.title);
+        if (name !== null && await post('/api/links',{...entry.link,name})) { await refreshLinks(); refreshJournal(); }
+      });
+    }
+    return row;
+  });
+  if (!rows.length) {
+    const row = document.createElement('tr');
+    const cell = row.appendChild(document.createElement('td'));
+    cell.colSpan = 3;
+    cell.className = 'empty';
+    cell.textContent = 'Журнал порожній';
+    rows.push(row);
+  }
+  $('journal').replaceChildren(...rows);
+}
 function updateControls() {
   $('cast-button').disabled = posting || Boolean(latest?.busy) || !latest?.connected;
   $('cast-button').querySelector('span').textContent = posting || latest?.busy ? 'Зачекайте…' : 'На телевізор';
   $('stop-button').disabled = posting || !latest?.connected || !latest?.url;
+  $('save-current').disabled = posting || !latest?.link;
+  $('save-link').disabled = posting;
   $('session-toggle').disabled = posting || !latest || Boolean(latest.busy);
   $('session-toggle').dataset.connected = String(Boolean(latest?.connected));
   $('session-toggle').querySelector('span').textContent = latest?.connected ? 'Відключитись' : 'Підключитись';
@@ -253,6 +315,7 @@ function updateControls() {
   $('picture-apply').textContent = posting ? 'Застосовуємо…' : 'Застосувати до телевізора';
   $('pause-button').disabled = posting || latest?.mode !== 'media' || !latest?.duration;
   $('progress-range').disabled = posting;
+  $('quality').disabled = posting;
 }
 function clock(seconds) {
   const total = Math.max(0, Math.floor(seconds)), hours = Math.floor(total / 3600);
@@ -288,12 +351,13 @@ function render(s) {
   const transport = transportNames[s.tv_state] || (s.tv_state ? 'Інший стан' : 'Невідомо');
   badge('tv-badge',s.tv_state ? 'На зв’язку' : s.tv.reachable ? 'Без керування' : 'Недоступний',s.tv_state ? 'good' : 'warn');
   const channelNames = {disconnected:'Не підключено',welcome:'Заставка',loading:'Завантаження',media:'В ефірі'};
-  badge('play-badge',s.paused ? 'На паузі' : channelNames[s.mode] || 'Не підключено',s.connected ? s.paused || s.mode === 'loading' ? 'warn' : 'good' : '');
+  if (s.tv_dropped) badge('play-badge','Телевізор відключився','bad');
+  else badge('play-badge',s.paused ? 'На паузі' : channelNames[s.mode] || 'Не підключено',s.connected ? s.paused || s.mode === 'loading' ? 'warn' : 'good' : '');
   $('tv-summary').textContent = powered ? 'Увімкнений' : s.tv_state ? 'На зв’язку' : s.tv.reachable ? 'Керування недоступне' : 'Недоступний';
   $('power-state').textContent = powered ? 'Увімкнений' : 'Невідомо';
   $('power-note').textContent = powered ? 'Екран увімкнений' : s.tv_state ? 'Телевізор на зв’язку, стан екрана невідомий' : s.tv.reachable ? 'Мережа доступна, керування не відповідає' : 'Телевізор не відповідає в мережі';
   $('transport-state').textContent = transport;
-  $('transport-note').textContent = s.busy ? 'TVCast запускає відтворення' : 'Стан медіаплеєра телевізора';
+  $('transport-note').textContent = s.busy ? 'TVCast запускає відтворення' : s.tv_dropped ? 'Телевізор не отримує потік TVCast' : 'Стан медіаплеєра телевізора';
   $('tv-ip').textContent = s.tv.host || 'Шукаємо…';
   $('tv-name').textContent = $('tv-model').textContent = s.tv.name || 'Телевізор';
   $('server-ip').textContent = s.server.host || 'Визначаємо адресу…';
@@ -312,12 +376,27 @@ function render(s) {
   if (s.url && /^https?:\/\//i.test(s.url)) $('now-source').href = s.url;
   $('now-source').title = s.url || '';
   $('queue-count').textContent = s.queue_left;
+  if (document.activeElement !== $('quality')) $('quality').value = s.quality ?? '';
+  const stability = s.stability;
+  $('stability').textContent = s.tv_dropped ? `Телевізор не отримує потік${s.tv_state ? ` · ${transport}` : ''}` : stability ? `Потік ${stability.speed.toFixed(2)}× · просідань ${stability.stalls}/хв` : 'Потік —';
+  const samples = stability?.samples || [];
+  $('stability-detail').textContent = s.tv_dropped ? 'Телевізор не отримує потік' : stability ? `${stability.speed.toFixed(2)}× · просідань ${stability.stalls}/хв` : 'Немає даних';
+  $('stability-chart').replaceChildren(...Array.from({length:60}, (_, index) => {
+    const bar = document.createElement('i'), value = samples[index - 60 + samples.length];
+    if (value === undefined) return bar;
+    bar.style.height = `${Math.min(value, 1.2) / 1.2 * 100}%`;
+    bar.dataset.tone = value < 0.8 ? 'bad' : value < 0.95 ? 'warn' : 'good';
+    bar.title = `${60 - index} с тому: ${value.toFixed(2)}×`;
+    return bar;
+  }));
+  $('stability-detail').dataset.tone = $('stability').dataset.tone = s.tv_dropped ? 'bad' : !stability ? '' : stability.speed < 0.9 || stability.stalls > 5 ? 'bad' : stability.speed < 0.97 || stability.stalls ? 'warn' : 'good';
   if (s.error) { $('error').textContent = s.error; $('error').hidden = false; }
   renderClients(s.clients);
   $('updated').textContent = `Оновлено о ${new Date().toLocaleTimeString('uk-UA')} · кожні 5 с`;
   updateControls();
   renderProgress();
   refreshPreview();
+  refreshJournal();
 }
 async function refresh() {
   if (refreshing) return;
@@ -360,8 +439,66 @@ async function post(path, body={}) {
     refresh();
   }
 }
-$('cast-form').addEventListener('submit', event => { event.preventDefault(); post('/api/cast',{url:$('url').value.trim()}); });
+async function refreshLinks() {
+  try {
+    const response = await fetch('/api/links', {signal:AbortSignal.timeout(6000),cache:'no-store'});
+    if (response.ok) renderLinks((await response.json()).links);
+  } catch {}
+}
+function renderLinks(links) {
+  savedLinks = new Set(links.map(link => link.url));
+  const rows = links.map(link => {
+    const row = document.createElement('div');
+    row.className = 'link-row';
+    const info = row.appendChild(document.createElement('div'));
+    info.className = 'link-info';
+    info.appendChild(document.createElement('strong')).textContent = link.name;
+    info.appendChild(document.createElement('span')).textContent = link.page_url || link.url;
+    info.title = link.url;
+    const action = row.appendChild(document.createElement('button'));
+    action.type = 'button';
+    action.className = 'save-button';
+    action.textContent = 'На телевізор';
+    action.addEventListener('click', async () => {
+      if (!latest?.connected && !await post('/api/connect')) return;
+      const {name,...source} = link;
+      post('/api/cast',{...source,title:name});
+    });
+    if (link.page_url) {
+      const page = row.appendChild(document.createElement('button'));
+      page.type = 'button';
+      page.className = 'save-button';
+      page.textContent = 'Сторінка';
+      page.title = 'Якщо потік застарів: відкрийте сторінку й надішліть відео розширенням';
+      page.addEventListener('click', () => window.open(link.page_url,'_blank','noopener'));
+    }
+    const remove = row.appendChild(document.createElement('button'));
+    remove.type = 'button';
+    remove.className = 'stop';
+    remove.textContent = 'Видалити';
+    remove.addEventListener('click', async () => { if (await post('/api/links/delete',{url:link.url})) refreshLinks(); });
+    return row;
+  });
+  if (!rows.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty';
+    empty.textContent = 'Ще немає збережених посилань';
+    rows.push(empty);
+  }
+  $('links').replaceChildren(...rows);
+}
+$('save-link').addEventListener('click', async () => {
+  if (!$('url').reportValidity()) return;
+  if (await post('/api/links',{url:$('url').value.trim(),name:$('link-name').value})) refreshLinks();
+});
+$('save-current').addEventListener('click', async () => {
+  const name = window.prompt('Назва посилання', latest?.source_title || '');
+  if (name !== null && await post('/api/links',{...latest.link,name})) refreshLinks();
+});
+refreshLinks();
+$('cast-form').addEventListener('submit', event => { event.preventDefault(); post('/api/cast',{url:$('url').value.trim(),title:$('link-name').value.trim()}); });
 $('stop-button').addEventListener('click', () => post('/api/stop'));
+$('quality').addEventListener('change', () => post('/api/quality',{height:$('quality').value ? Number($('quality').value) : null}));
 $('pause-button').addEventListener('click', async () => {
   const paused = !latest?.paused;
   const result = await post('/api/pause', {paused});
@@ -381,6 +518,7 @@ $('progress-range').addEventListener('change', async () => {
 });
 $('session-toggle').addEventListener('click', () => post(latest?.connected ? '/api/disconnect' : '/api/connect'));
 $('refresh-button').addEventListener('click', refresh);
+$('journal-clear').addEventListener('click', async () => { if (await post('/api/journal/clear')) refreshJournal(); });
 $('picture-form').addEventListener('submit', async event => {
   event.preventDefault();
   const result = await post('/api/layout',{...imageDraft});

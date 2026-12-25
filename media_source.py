@@ -2,6 +2,9 @@ import json
 import re
 import subprocess
 from urllib.parse import urlsplit, urlunsplit
+from urllib.request import Request, urlopen
+
+from buffer import CONTEXT
 
 HEADER_NAMES = {"referer":"Referer", "origin":"Origin", "user-agent":"User-Agent"}
 
@@ -48,18 +51,39 @@ def validate_source(body):
             "title":str(body.get("title", ""))[:500]}
 
 
-def http_options(headers):
-    if not headers:
-        return []
-    return ["-headers", "".join(f"{name}: {value}\r\n" for name, value in headers.items())]
+def is_hls_url(url):
+    return urlsplit(url).path.lower().endswith(".m3u8")
+
+
+def is_master(url, headers):
+    """Checks the content: master playlist addresses may have no extension (Sweet.tv)."""
+    if is_media_url(url) and not is_hls_url(url):
+        return False
+    for _ in range(2):
+        try:
+            with urlopen(Request(url, headers=headers), timeout=5, context=CONTEXT) as response:
+                return b"#EXT-X-STREAM-INF" in response.read(65536)
+        except OSError:
+            continue
+    return False
+
+
+def http_options(headers, url=""):
+    """ffmpeg rejects HLS segments whose extension does not match their container (Sweet.tv: MP4 in .fmp4)."""
+    options = ["-headers", "".join(f"{name}: {value}\r\n" for name, value in headers.items())] if headers else []
+    return options + (["-extension_picky", "0"] if is_hls_url(url) else [])
 
 
 def is_media_url(url):
     return bool(re.search(r"\.(?:m3u8|mpd|mp4|webm|mov|mkv|m4v|avi|ogv|ts)$", urlsplit(url).path, re.I))
 
 
-def resolve_page(url, headers, fmt="b/bv+ba"):
-    command = ["yt-dlp", "-q", "-J", "--no-playlist", "--remote-components", "ejs:github", "-f", fmt]
+def quality_options(height):
+    return ["-S", f"res:{height}"] if height else []
+
+
+def resolve_page(url, headers, fmt="b/bv+ba", height=None):
+    command = ["yt-dlp", "-q", "-J", "--no-playlist", "--remote-components", "ejs:github", "-f", fmt, *quality_options(height)]
     for name, value in headers.items():
         command += ["--add-headers", f"{name}:{value}"]
     result = subprocess.run(command + [url], capture_output=True, text=True, timeout=45)
@@ -76,4 +100,6 @@ def resolve_page(url, headers, fmt="b/bv+ba"):
     return {"url":http_url(video["url"]), "audio_url":http_url(audio["url"]) if audio else None,
             "headers":{**common, **clean_headers(video.get("http_headers") or {}, strict=False)},
             "audio_headers":{**common, **clean_headers((audio or {}).get("http_headers") or {}, strict=False)},
+            "protocol":video.get("protocol"), "audio_protocol":(audio or {}).get("protocol"),
+            "height":video.get("height"), "title":info.get("title"),
             "duration":None if info.get("is_live") else info.get("duration")}

@@ -4,6 +4,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 import app
@@ -121,7 +122,7 @@ class TwitchTests(unittest.TestCase):
         self.assertFalse(app.state["paused"])
         self.assertEqual((app.state["start"], app.state["since"], app.state["gen"]), (35, None, 5))
         with patch.object(app.time, "monotonic", return_value=200):
-            app.publish_source(url, "preview.jpg")
+            app.publish_source(url, SimpleNamespace(preview="preview.jpg", stats=None))
         self.assertEqual(app.state["since"], 200)
 
     def test_pause_rejects_unavailable_sources_and_invalid_values(self):
@@ -141,10 +142,47 @@ class TwitchTests(unittest.TestCase):
         app.state.update(connected=True, url=url, active_url=url, gen=3, start=10, since=None,
                          paused=True, media={"url": url, "duration": 600})
         self.assertEqual(self.post("/api/seek", {"position": 120}), 200)
-        app.publish_source(url, "preview.jpg")
+        app.publish_source(url, SimpleNamespace(preview="preview.jpg", stats=None))
         self.assertTrue(app.state["paused"])
         self.assertEqual(app.state["start"], 120)
         self.assertIsNone(app.state["since"])
+
+    def test_quality_change_restarts_ytdlp_source_at_current_position(self):
+        url = "https://www.youtube.com/watch?v=x"
+        app.state.update(connected=True, url=url, active_url=url, source=None, gen=3, start=10, since=100,
+                         paused=False, media={"url": url, "duration": 600, "resolved": {}, "height": None})
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.object(app, "QUALITY_FILE", app.Path(directory) / "quality.json"), \
+                patch.dict(app.quality, {"height": None}), patch.object(app.time, "monotonic", return_value=130):
+            self.assertEqual(self.post("/api/quality", {"height": 720}), 200)
+            self.assertEqual((app.quality["height"], app.state["start"], app.state["since"], app.state["gen"]),
+                             (720, 40, None, 4))
+            self.assertEqual(json.loads((app.Path(directory) / "quality.json").read_text()), {"height": 720})
+            self.assertEqual(self.post("/api/quality", {"height": 720}), 200)
+            self.assertEqual(app.state["gen"], 4)
+            self.assertEqual(self.post("/api/quality", {"height": 721}), 400)
+            app.state.update(url="https://example.com/video.mp4", active_url="https://example.com/video.mp4")
+            self.assertEqual(self.post("/api/quality", {"height": None}), 200)
+            self.assertEqual(app.state["gen"], 4)
+
+    def test_quality_limits_ytdlp_resolution(self):
+        with patch.object(app.subprocess, "Popen") as popen:
+            app.ytdlp_track("https://www.twitch.tv/x", "best", {}, 480)
+        command = popen.call_args.args[0]
+        self.assertEqual(command[command.index("-S") + 1], "res:480")
+        with patch.object(app.subprocess, "Popen") as popen:
+            app.ytdlp_track("https://www.twitch.tv/x", "best")
+        self.assertNotIn("-S", popen.call_args.args[0])
+
+    def test_status_reports_tv_that_stopped_pulling_the_stream(self):
+        app.state.update(connected=True, busy=False, stream_lost=100)
+        with patch.object(app, "tv_state", return_value="STOPPED"), patch.dict(app.clients, {}, clear=True):
+            with patch.object(app.time, "monotonic", return_value=105):
+                self.assertFalse(app.status_snapshot()["tv_dropped"])
+            with patch.object(app.time, "monotonic", return_value=111):
+                self.assertTrue(app.status_snapshot()["tv_dropped"])
+                app.clients["192.168.1.210"] = {"last_seen": 0, "streams": 1, "player": True}
+                self.assertFalse(app.status_snapshot()["tv_dropped"])
 
 
 class DlnaTests(unittest.TestCase):

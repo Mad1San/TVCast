@@ -1,4 +1,4 @@
-import {httpURL, mediaType, buildCandidates} from './media.mjs';
+import {httpURL, mediaType, buildCandidates, preferMasters} from './media.mjs';
 import {scanFrame, scanPlayerConfig} from './scan.mjs';
 
 const requests = new Map();
@@ -55,6 +55,13 @@ chrome.tabs.onUpdated.addListener((tabId,change) => {
   if (change.url) clearTab(tabId);
 });
 
+async function isMaster(url) {
+  try {
+    const response = await fetch(url,{signal:AbortSignal.timeout(3000)});
+    return (await response.text()).includes('#EXT-X-STREAM-INF');
+  } catch { return false; }
+}
+
 async function scan(tabId) {
   const tab = await chrome.tabs.get(tabId);
   if (!httpURL(tab.url)) throw new Error('Відкрийте звичайну вебсторінку з відео.');
@@ -72,7 +79,12 @@ async function scan(tabId) {
   const key = `media:${tabId}`;
   await writes.get(key);
   const network = (await chrome.storage.session.get(key))[key] || [];
-  const candidates = buildCandidates(tab,frames,network);
+  const found = buildCandidates(tab,frames,network);
+  const masters = new Set();
+  await Promise.all(found.filter(source => source.type === 'hls' && !source.blocked).map(async source => {
+    if (await isMaster(source.url)) masters.add(source.url);
+  }));
+  const candidates = preferMasters(found,masters);
   for (const candidate of candidates) candidate.headers['User-Agent'] ||= navigator.userAgent;
   const encrypted = frames.some(frame => frame.result.videos?.some(video => video.playing && video.encrypted));
   return {tab:{id:tab.id,url:tab.url,title:tab.title},candidates,encrypted};

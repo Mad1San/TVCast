@@ -4,6 +4,7 @@ import re
 import secrets
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -16,9 +17,12 @@ from urllib.parse import parse_qs, urlsplit
 from xml.sax.saxutils import escape
 from zoneinfo import ZoneInfo
 
+from buffer import Prefetch
+from journal import Journal
+from links import Links
 from network import Discovery
-from media_source import validate_source, http_options, is_media_url, resolve_page
-from playout import ContinuousStream, Source, stop_process
+from media_source import validate_source, http_options, is_master, is_media_url, quality_options, resolve_page
+from playout import ContinuousStream, Source, Stability, stop_process
 
 TV_CONTROL_URL = None
 TV_EVENT_URL = None
@@ -32,17 +36,27 @@ discovery = Discovery(os.environ.get("TVCAST_HOST") or socket.gethostname(), DAT
 STREAM_PATH = "/stream.ts"
 STREAM_MIME = "video/mpeg"
 DLNA_FEATURES = "DLNA.ORG_OP=00;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000"
-YT_FMT = "bv*[vcodec^=avc1]+ba[acodec^=mp4a]/bv*+ba/b"
+YT_FMT = "bv*[vcodec^=avc1][protocol^=m3u8]+ba[protocol^=m3u8]/bv*[vcodec^=avc1]+ba[acodec^=mp4a]/bv*+ba/b"
+YT_FMT_HIGH = "bv*[protocol^=m3u8][dynamic_range=SDR]+ba[protocol^=m3u8]/bv*[dynamic_range=SDR]+ba/bv*+ba/b"
+READ_AHEAD = ["-readrate", "1", "-readrate_initial_burst", "6", "-readrate_catchup", "1.5"]
+HWACCEL = ["-hwaccel", "videotoolbox"] if sys.platform == "darwin" else []
 LAYOUT_FILE = DATA / "layout.json"
 DEFAULT_LAYOUT = {"scale": 95, "x": 0, "y": 0}
+QUALITY_FILE = DATA / "quality.json"
+QUALITIES = (2160, 1440, 1080, 720, 480, 360)
 ASSETS = Path(__file__).with_name("assets")
 
 state = {"connected": False, "url": None, "source": None, "active_url": None, "queue": [], "gen": 0,
-         "busy": False, "preview": None, "error": None, "start": 0, "since": None, "paused": False, "media": {}}
+         "busy": False, "preview": None, "error": None, "start": 0, "since": None, "paused": False, "media": {}, "stats": None,
+         "stream_lost": 0}
 state_lock = threading.Lock()
 layout_apply_lock = threading.Lock()
 clients = {}
+buffers = {}
+journal = Journal()
+links = Links()
 STARTED_AT = time.time()
+STREAM_GRACE = 10
 TV_EVENT_PATH = "/api/tv-events/" + secrets.token_urlsafe(18)
 tv_power = {"state": "unknown", "sid": None, "expires": 0, "retry_at": 0}
 
@@ -71,6 +85,22 @@ def load_layout():
 layout = load_layout()
 
 
+def validate_quality(height):
+    if height is not None and (type(height) is not int or height not in QUALITIES):
+        raise ValueError("Невідома якість")
+    return height
+
+
+def load_quality():
+    try:
+        return validate_quality(json.loads(QUALITY_FILE.read_text()).get("height"))
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+quality = {"height": load_quality()}
+
+
 def fit_filter(width, height):
     return (f"scale=w='trunc(min({width},{height}*dar)/2)*2':"
             f"h='trunc(min({height},{width}/dar)/2)*2',setsar=1")
@@ -86,14 +116,14 @@ def picture_filter(settings):
             "crop=1920:1080:(iw-ow)/2:(ih-oh)/2")
 
 
-def stream_output(settings, preview, audio, prefix=""):
+def stream_output(settings, preview, audio, prefix="", synced=False):
     filters = (f"[0:v:0]{prefix}setpts=PTS-STARTPTS,fps=60,split=2[content][thumb];[content]{picture_filter(settings)}[screen];"
                f"[thumb]fps=1,{fit_filter(480, 270)}[preview]")
     return ["-filter_complex", filters, "-map", "[screen]", "-map", audio,
             "-c:v", "libx264", "-preset", "veryfast", "-tune", "zerolatency", "-crf", "21",
             "-threads", "4", "-pix_fmt", "yuv420p", "-g", "60", "-keyint_min", "60", "-sc_threshold", "0",
             "-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "128k",
-            "-af", "asetpts=PTS-STARTPTS,aresample=async=1:first_pts=0", "-shortest", "-mpegts_flags", "+initial_discontinuity",
+            "-af", ("" if synced else "asetpts=PTS-STARTPTS,") + "aresample=async=1:first_pts=0", "-shortest", "-mpegts_flags", "+initial_discontinuity",
             "-muxdelay", "0", "-f", "mpegts", "pipe:1",
             "-map", "[preview]", "-c:v", "mjpeg", "-threads", "1", "-q:v", "4",
             "-f", "image2", "-update", "1", "-atomic_writing", "1", str(preview)]
@@ -152,6 +182,19 @@ def tv_state(timeout=10):
     return re.search(r"CurrentTransportState>([A-Z_]+)<", body).group(1)
 
 
+def current_link():
+    url, source = state["url"], state["source"] or {}
+    if source.get("url") != url:
+        source = {}
+    return {"url": url, "kind": source.get("kind", "auto"), "headers": source.get("headers", {}),
+            "page_url": source.get("page_url")} if url else None
+
+
+def stream_dropped():
+    return (state["connected"] and not state["busy"] and not any(c["streams"] for c in clients.values())
+            and time.monotonic() - state["stream_lost"] > STREAM_GRACE)
+
+
 def status_snapshot():
     tv_address = urlsplit(TV_CONTROL_URL or "")
     server_address = urlsplit(PUBLIC_BASE_URL or "")
@@ -166,7 +209,7 @@ def status_snapshot():
         screen_state = tv_power["state"] if reachable and tv_power["expires"] > now else "unknown"
         return {
             "url": state["url"], "tv_state": transport,
-            "source_title": (state["source"] or {}).get("title"),
+            "source_title": (state["source"] or {}).get("title"), "link": current_link(),
             "connected": state["connected"],
             "mode": "disconnected" if not state["connected"] else "welcome" if not state["url"] else
                     "media" if state["active_url"] == state["url"] else "loading",
@@ -174,6 +217,9 @@ def status_snapshot():
             "duration": state["media"].get("duration") if state["media"].get("url") == state["url"] else None,
             "position": round(state["start"] + (time.monotonic() - state["since"] if state["since"] else 0), 1),
             "paused": state["paused"],
+            "quality": quality["height"],
+            "stability": state["stats"].snapshot() if state["connected"] and state["stats"] else None,
+            "tv_dropped": stream_dropped(),
             "timezone": os.environ.get("TZ", "Europe/Berlin"),
             "queue_left": len(state["queue"]), "busy": state["busy"],
             "layout": layout.copy(),
@@ -252,8 +298,13 @@ def expand_playlist(url):
     return [f"https://www.youtube.com/watch?v={e['id']}" for e in entries if e.get("id")]
 
 
-def ytdlp_track(url, fmt, headers=None):
-    cmd = ["yt-dlp", "-q", "-o", "-", "--no-playlist", "--remote-components", "ejs:github", "-f", fmt]
+def is_page(url, options):
+    kind = options.get("kind", "auto")
+    return kind == "page" or (kind == "auto" and urlsplit(url).scheme in ("http", "https") and not is_media_url(url))
+
+
+def ytdlp_track(url, fmt, headers=None, height=None):
+    cmd = ["yt-dlp", "-q", "-o", "-", "--no-playlist", "--remote-components", "ejs:github", "-f", fmt, *quality_options(height)]
     for name, value in (headers or {}).items():
         cmd += ["--add-headers", f"{name}:{value}"]
     return subprocess.Popen(cmd + [url], stdout=subprocess.PIPE, start_new_session=True)
@@ -272,6 +323,21 @@ def update_clock(source):
         temporary.replace(path)
 
 
+def buffered(url, headers, duration, closers):
+    try:
+        prefetch = Prefetch(url, headers, duration)
+    except Exception:
+        return url, headers
+    token = secrets.token_urlsafe(18)
+    buffers[token] = prefetch
+
+    def close():
+        buffers.pop(token, None)
+        prefetch.close()
+    closers.append(close)
+    return f"http://127.0.0.1:{PORT}/buffer/{token}", {}
+
+
 def make_source(url, settings):
     with state_lock:
         source = state["source"] or {}
@@ -279,12 +345,15 @@ def make_source(url, settings):
         start = state["start"] if state["url"] == url else 0
         paused = bool(url) and state["url"] == url and state["paused"]
         cached = state["media"] if state["media"].get("url") == url else {}
+        height = quality["height"]
     headers = options.get("headers", {})
     directory = tempfile.TemporaryDirectory()
     tmp = Path(directory.name)
     processes = []
+    closers = []
     input_stream = None
     prefix = ""
+    synced = False
     clock = None
     try:
         if not url:
@@ -299,34 +368,54 @@ def make_source(url, settings):
             placeholder = Source(None, [], directory, None, clock)
             update_clock(placeholder)
         elif is_twitch(url):
-            track = ytdlp_track(url, "best[vcodec^=avc1]/best", headers)
+            track = ytdlp_track(url, "best[vcodec^=avc1]/best", headers, height)
             processes.append(track)
             input_stream = track.stdout
-            inputs = ["-re", "-i", "pipe:0"]
+            inputs = ["-re", *HWACCEL, "-i", "pipe:0"]
             audio_map = "0:a:0"
+            journal.add("info", "Вибрано шлях", source.get("title"), url, "Twitch → yt-dlp")
         else:
             requested = url
             extracted = None
             audio_url = None
             audio_headers = {}
-            if options.get("kind") == "page" or (options.get("kind", "auto") == "auto"
-                    and urlsplit(url).scheme in ("http", "https") and not is_media_url(url)):
-                extracted = cached.get("resolved") or resolve_page(url, headers, YT_FMT if is_youtube(url) else "b/bv+ba")
+            route = "сторінка → yt-dlp" if is_page(url, options) else \
+                "загальний HLS-плейлист → yt-dlp" if is_master(url, headers) else "напряму в ffmpeg"
+            if route != "напряму в ffmpeg":
+                extracted = (cached.get("resolved") if cached.get("height") == height else None) or \
+                    resolve_page(url, headers, (YT_FMT_HIGH if (height or 0) > 1080 else YT_FMT) if is_youtube(url) else "b/bv+ba", height)
                 url, headers = extracted["url"], extracted["headers"]
                 audio_url, audio_headers = extracted["audio_url"], extracted["audio_headers"]
+            title = source.get("title") or (extracted or {}).get("title")
+            if title and not source.get("title"):
+                with state_lock:
+                    if state["url"] == requested:
+                        state["source"] = {"url": requested, "headers": {}, **(state["source"] or {}), "title": title}
+            if not cached or cached.get("height") != height:
+                details = [f"Шлях: {route}"]
+                if extracted:
+                    details += [f"Якість: {extracted['height']}p"] if extracted.get("height") else []
+                    details += [f"Відео: {url}", f"Звук: {audio_url or 'разом із відео'}"]
+                journal.add("info", "Вибрано шлях", title, requested, "\n".join(details))
             duration = (extracted or {}).get("duration") or cached.get("duration")
-            seek = ["-ss", str(start)] if start else []
-            inputs = ["-re"] + http_options(headers) + seek + ["-i", url]
+            if (extracted or {}).get("protocol") in ("http", "https"):
+                url, headers = buffered(url, headers, duration, closers)
+            if audio_url and not paused and extracted.get("audio_protocol") in ("http", "https"):
+                audio_url, audio_headers = buffered(audio_url, audio_headers, duration, closers)
+            seek = ["-ss", str(round(start, 3))] if start >= 0.001 else []
+            inputs = READ_AHEAD + http_options(headers, url) + HWACCEL + seek + ["-i", url]
             if paused:
                 inputs += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
                 audio_map = "1:a:0"
                 prefix = "loop=loop=-1:size=1:start=0,setpts=N/FRAME_RATE/TB,realtime,"
             elif audio_url:
-                inputs += ["-re"] + http_options(audio_headers) + seek + ["-i", audio_url]
+                # Separate live playlists can open on different segments; only their shared clock tells the offset.
+                synced = not duration and all((extracted.get(key) or "").startswith("m3u8") for key in ("protocol", "audio_protocol"))
+                inputs += READ_AHEAD + http_options(audio_headers, audio_url) + seek + (["-isync", "0"] if synced else []) + ["-i", audio_url]
                 audio_map = "1:a:0"
             else:
                 probe = subprocess.run([
-                    "ffprobe", "-v", "error", *http_options(headers), "-show_entries", "stream=codec_type:format=duration",
+                    "ffprobe", "-v", "error", *http_options(headers, url), "-show_entries", "stream=codec_type:format=duration",
                     "-of", "json", url,
                 ], capture_output=True, timeout=10, check=True)
                 info = json.loads(probe.stdout)
@@ -338,17 +427,21 @@ def make_source(url, settings):
                     audio_map = "1:a:0"
             with state_lock:
                 if state["url"] == requested:
-                    state["media"] = {"url": requested, "duration": duration or None, "resolved": extracted}
+                    state["media"] = {"url": requested, "duration": duration or None, "resolved": extracted, "height": height}
         preview = tmp / "preview.jpg"
-        command = ["ffmpeg", "-loglevel", "error"] + inputs + stream_output(settings, preview, audio_map, prefix)
-        process = subprocess.Popen(command, stdin=input_stream, stdout=subprocess.PIPE, start_new_session=True)
+        command = (["ffmpeg", "-loglevel", "error", "-nostats", "-progress", "pipe:2", "-stats_period", "1"]
+                   + inputs + stream_output(settings, preview, audio_map, prefix, synced))
+        process = subprocess.Popen(command, stdin=input_stream, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                   start_new_session=True)
         processes.append(process)
         if input_stream:
             input_stream.close()
-        return Source(process, processes, directory, str(preview), clock)
+        return Source(process, processes, directory, str(preview), clock, Stability(process.stderr), closers)
     except Exception:
         for process in reversed(processes):
             stop_process(process)
+        for close in closers:
+            close()
         directory.cleanup()
         raise
 
@@ -358,17 +451,22 @@ def channel_snapshot():
         return state["connected"], state["url"], state["gen"], layout.copy()
 
 
-def publish_source(url, preview):
+def publish_source(url, source):
     with state_lock:
         if state["connected"]:
+            if url and state["active_url"] != url:
+                journal.add("ok", "В ефірі", (state["source"] or {}).get("title"), url, link=current_link())
             state["active_url"] = url
-            state["preview"] = preview
+            state["preview"] = source.preview
+            state["stats"] = source.stats
             state["since"] = time.monotonic() if url and not state["paused"] else None
 
 
 def source_finished(generation, url, failed):
     with state_lock:
         if state["connected"] and state["gen"] == generation and state["url"] == url:
+            journal.add("error" if failed else "info", "Збій джерела" if failed else "Джерело завершилось",
+                        (state["source"] or {}).get("title"), url, failed, current_link())
             state["url"] = state["queue"].pop(0) if state["queue"] else None
             state["source"] = None
             state["active_url"] = None
@@ -393,6 +491,7 @@ def start_playback(url):
         if connected:
             return
         state["connected"] = True
+        state["stream_lost"] = time.monotonic()
         state["busy"] = True
     stream_url = f"{PUBLIC_BASE_URL}{STREAM_PATH}?g={gen}"
     features = DLNA_FEATURES if TV_VENDOR == "samsung" else "*"
@@ -432,6 +531,10 @@ def start_playback(url):
 
 
 def cast(url, source=None):
+    if source and not source["title"] and is_twitch(url):
+        source["title"] = "Twitch: " + urlsplit(url).path.strip("/")
+    page = (source or {}).get("page_url")
+    journal.add("info", "Надіслано в TVCast", (source or {}).get("title"), url, f"Сторінка: {page}" if page else "")
     with state_lock:
         if not state["connected"]:
             raise RuntimeError("Спершу підключіться до телевізора")
@@ -460,6 +563,7 @@ def connect():
     if not TV_CONTROL_URL or not PUBLIC_BASE_URL:
         raise RuntimeError("Телевізор ще не знайдено в мережі")
     start_playback(None)
+    journal.add("ok", "Телевізор підключено", TV_NAME)
 
 
 def seek(position):
@@ -488,30 +592,63 @@ def pause(paused):
         state["gen"] += 1
 
 
+def set_quality(height):
+    height = validate_quality(height)
+    QUALITY_FILE.parent.mkdir(parents=True, exist_ok=True)
+    temporary = QUALITY_FILE.with_suffix(".tmp")
+    temporary.write_text(json.dumps({"height": height}))
+    temporary.replace(QUALITY_FILE)
+    with state_lock:
+        if quality["height"] == height:
+            return
+        quality["height"] = height
+        url = state["url"]
+        source = state["source"] or {}
+        resolved = state["media"].get("url") == url and state["media"].get("resolved")
+        if not state["connected"] or not url or not (
+                is_twitch(url) or resolved or is_page(url, source if source.get("url") == url else {})):
+            return
+        duration = state["media"].get("duration") if state["media"].get("url") == url else None
+        if duration and state["since"] is not None:
+            state["start"] = min(duration - 1, state["start"] + time.monotonic() - state["since"])
+        state["since"] = None
+        state["gen"] += 1
+
+
 def stop_media():
     with state_lock:
         state["queue"] = []
         state["source"] = None
         if not state["connected"]:
             return
+    journal.add("info", "Повернення на заставку")
     start_playback(None)
 
 
 def disconnect():
+    journal.add("info", "Телевізор відключено")
     with state_lock:
         state.update(connected=False, url=None, source=None, active_url=None, queue=[], preview=None, error=None,
-                     paused=False, start=0, since=None)
+                     paused=False, start=0, since=None, stats=None)
         state["gen"] += 1
     soap("Stop", "<InstanceID>0</InstanceID>")
 
 
 def monitor():
+    dropped = False
     while True:
         try:
             refresh_network()
         except (OSError, ValueError):
             pass
         renew_tv_subscription()
+        with state_lock:
+            was, dropped = dropped, stream_dropped()
+            connected = state["connected"]
+        if dropped and not was:
+            journal.add("error", "Телевізор не отримує потік", TV_NAME)
+        elif was and not dropped and connected:
+            journal.add("ok", "Телевізор знову отримує потік", TV_NAME)
         time.sleep(3)
 
 
@@ -525,6 +662,8 @@ class Handler(BaseHTTPRequestHandler):
             entry["player"] = entry["player"] or stream_delta > 0
 
     def _json(self, code, payload):
+        if code >= 400 and getattr(self, "command", None) == "POST":
+            journal.add("error", "Команду відхилено", detail=f"{urlsplit(self.path).path}: {payload['error']}")
         data = json.dumps(payload).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
@@ -552,9 +691,15 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "public, max-age=3600")
             self.end_headers()
             return self.wfile.write(data)
+        if path.startswith("/buffer/"):
+            return self._buffer(buffers.get(path.removeprefix("/buffer/")))
         if path == "/api/status":
             self._touch_client()
             return self._json(200, status_snapshot())
+        if path == "/api/links":
+            return self._json(200, {"links": links.snapshot()})
+        if path == "/api/journal":
+            return self._json(200, {"entries": journal.snapshot()})
         if path == "/api/preview.jpg":
             with state_lock:
                 preview = state["preview"]
@@ -571,6 +716,30 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return self.wfile.write(data)
         self._json(404, {"error": "not found"})
+
+    def _buffer(self, prefetch):
+        if not prefetch or self.client_address[0] != "127.0.0.1":
+            return self._json(404, {"error": "not found"})
+        requested = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
+        start = int(requested[1]) if requested else 0
+        end = min(int(requested[2]), prefetch.size - 1) if requested and requested[2] else prefetch.size - 1
+        if start > end:
+            self.send_response(416)
+            self.send_header("Content-Range", f"bytes */{prefetch.size}")
+            self.send_header("Content-Length", "0")
+            return self.end_headers()
+        self.send_response(206 if requested else 200)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(end - start + 1))
+        if requested:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{prefetch.size}")
+        self.end_headers()
+        try:
+            for piece in prefetch.stream(start, end):
+                self.wfile.write(piece)
+        except Exception:
+            self.close_connection = True
 
     def do_HEAD(self):
         if urlsplit(self.path).path != STREAM_PATH:
@@ -663,6 +832,23 @@ class Handler(BaseHTTPRequestHandler):
             except RuntimeError as exc:
                 return self._json(409, {"error": str(exc)})
             return self._json(200, {"ok": True})
+        if path == "/api/quality":
+            try:
+                set_quality(body.get("height"))
+            except ValueError as exc:
+                return self._json(400, {"error": str(exc)})
+            return self._json(200, {"ok": True})
+        if path in ("/api/links", "/api/links/delete"):
+            try:
+                links.save(body) if path == "/api/links" else links.delete(body.get("url"))
+            except ValueError as exc:
+                return self._json(400, {"error": str(exc)})
+            except OSError as exc:
+                return self._json(500, {"error": f"Не вдалося зберегти: {exc}"})
+            return self._json(200, {"ok": True})
+        if path == "/api/journal/clear":
+            journal.clear()
+            return self._json(200, {"ok": True})
         if path == "/api/stop":
             stop_media()
             return self._json(200, {"ok": True})
@@ -689,16 +875,21 @@ class Handler(BaseHTTPRequestHandler):
             channel.close()
             with state_lock:
                 if channel.error:
+                    journal.add("error", "Канал зупинився", detail=channel.error)
                     state["error"] = str(channel.error)
                     state["connected"] = False
                 if not any(c["streams"] for c in clients.values()):
                     state["preview"] = None
+                    state["stats"] = None
+                    state["stream_lost"] = time.monotonic()
 
     def log_message(self, fmt, *args):
         print(self.address_string(), fmt % args, flush=True)
 
 
 if __name__ == "__main__":
+    journal.open(DATA / "journal.json")
+    links.open(DATA / "links.json")
     server = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
     threading.Thread(target=monitor, daemon=True).start()
     server.serve_forever()

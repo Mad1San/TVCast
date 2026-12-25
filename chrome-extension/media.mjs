@@ -125,5 +125,20 @@ export function buildCandidates(tab, frames = [], network = [], now = Date.now()
         + (prominence.get(frameId) || 0) + Math.max(0,20 - (now - (record.time || 0))/1000)
         + (/master/i.test(new URL(record.url).pathname) ? 10 : 0)});
   }
-  return [...found.values()].sort((a,b) => Number(a.blocked) - Number(b.blocked) || b.score - a.score);
+  return [...found.values()].sort(byRank);
+}
+
+function byRank(a, b) {
+  return Number(a.blocked) - Number(b.blocked) || b.score - a.score;
+}
+
+/** Players re-request track playlists constantly, so an audio-only track would outrank its older master on freshness. */
+export function preferMasters(candidates, masters) {
+  const host = source => new URL(source.url).host;
+  return candidates.map(source => {
+    if (!masters.has(source.url)) return source;
+    const tracks = candidates.filter(other => other.type === 'hls' && !masters.has(other.url)
+      && other.frameId === source.frameId && host(other) === host(source));
+    return {...source,score:Math.max(source.score,...tracks.map(track => track.score + 1 + source.score/1000))};
+  }).sort(byRank);
 }

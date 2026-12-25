@@ -1,3 +1,4 @@
+import io
 import json
 from pathlib import Path
 import selectors
@@ -7,7 +8,9 @@ import time
 import unittest
 
 import app
-from playout import ContinuousStream
+from unittest.mock import patch
+
+from playout import ContinuousStream, Stability
 
 
 class PlayoutTests(unittest.TestCase):
@@ -178,3 +181,19 @@ class PlayoutTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StabilityTests(unittest.TestCase):
+    def test_speed_is_measured_per_progress_block(self):
+        def block(us):
+            return [f"frame=1\n".encode(), f"out_time_us={us}\n".encode(), b"speed=1x\n", b"progress=continue\n"]
+        lines = block(0) + block(0) + block(0) + block("N/A") + block(0) + block(1000000) + [b"Error: broken\n"] + block(1500000) + block(2250000)
+        clock = iter([0, 0, 0, 0, 0, 1, 2, 3])
+        with patch("playout.time.monotonic", lambda: next(clock)), patch("playout.sys.stderr") as stderr, \
+                patch("playout.threading.Thread") as thread:
+            stats = Stability(None)
+            stats.watch(io.BytesIO(b"".join(lines)))
+        thread.return_value.start.assert_called_once()
+        stderr.write.assert_called_once_with("Error: broken\n")
+        self.assertEqual(list(stats.samples), [1.0, 0.5, 0.75])
+        self.assertEqual(stats.snapshot(), {"speed": 0.75, "stalls": 2, "samples": [1.0, 0.5, 0.75]})
