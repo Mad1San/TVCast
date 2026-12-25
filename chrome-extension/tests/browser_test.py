@@ -118,6 +118,9 @@ with tempfile.TemporaryDirectory() as directory:
             popup.locator('#send').click()
             popup.locator('#send:enabled').wait_for()
             assert calls[-1][1]['url'] == base + '/other.mp4', calls[-1]
+            popup.locator('#enqueue').click()
+            popup.locator('#message').filter(has_text='Додано в чергу').wait_for()
+            assert calls[-1][0] == '/api/queue' and calls[-1][1]['url'] == base + '/other.mp4', calls[-1]
             assert private_cookie_seen
             assert not any(name.lower() == 'cookie' for name in calls[-1][1]['headers'])
             popup.set_viewport_size({'width':380,'height':600})

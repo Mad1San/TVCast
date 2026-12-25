@@ -20,7 +20,7 @@
 @media(max-width:1100px){.picture-grid{grid-template-columns:minmax(0,1fr)}.picture-controls fieldset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.picture-control+.picture-control{margin:0}.picture-controls h2,.picture-divider,.picture-controls .picture-feedback,.picture-controls .primary{grid-column:1/-1}.picture-divider{margin:0}.picture-controls .primary{width:auto;justify-self:start;margin:0}.picture-input-row{gap:7px}}@media(max-width:600px){.picture-workspace,.picture-controls{padding:17px}.picture-controls fieldset{grid-template-columns:1fr;gap:23px}.picture-summary{flex-wrap:wrap;gap:8px 15px}.picture-placeholder span{font-size:10px;max-width:170px}.picture-placeholder svg{width:22px;height:22px}.picture-heading{font-size:11px}.picture-presets{gap:6px}.picture-presets button{font-size:10px}.picture-number input{width:64px}.nav button{padding:10px 12px}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .15s,color .15s,border-color .15s}}
 .journal-heading{display:flex;gap:9px}.journal td{vertical-align:top}.journal td:last-child{white-space:pre-wrap;overflow-wrap:anywhere;min-width:260px;width:100%}.journal strong{display:block;font-weight:550}.journal .save-button{margin-top:9px}.journal .save-button:disabled{cursor:default}.journal small{display:block;color:var(--muted);font:11px/1.6 ui-monospace,monospace}
-.link-row{display:flex;align-items:center;gap:12px;padding:13px 22px}.link-row+.link-row{border-top:1px solid var(--line)}.link-info{flex:1;min-width:0}.link-info strong,.link-info span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.link-info strong{font-size:13px;font-weight:550}.link-info span{color:var(--muted);font-size:11px}.form-actions,.now-actions{display:flex;gap:8px}.save-button{background:none;border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:11px;padding:6px 12px;white-space:nowrap}.save-button:hover{border-color:var(--accent)}
+.link-row{display:flex;align-items:center;gap:12px;padding:13px 22px}.link-row+.link-row{border-top:1px solid var(--line)}.link-info{flex:1;min-width:0}.link-info strong,.link-info span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.link-info strong{font-size:13px;font-weight:550}.link-info span{color:var(--muted);font-size:11px}.form-actions,.now-actions{display:flex;gap:8px}.form-bottom,.form-actions,.now-bottom,.now-actions{flex-wrap:wrap}.save-button{background:none;border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:11px;padding:6px 12px;white-space:nowrap}.save-button:hover{border-color:var(--accent)}
 @media(max-width:600px){.link-row{flex-wrap:wrap}.link-info{flex-basis:100%}}
 </style>
 </head>
@@ -60,10 +60,11 @@
       <div class="play-grid">
         <form class="panel launch" id="cast-form">
           <div><div class="launch-heading"><span class="eyebrow">Джерело каналу</span><span class="icon-box"><svg aria-hidden="true"><use href="#i-cast"/></svg></span></div><h2>Що додамо в ефір?</h2><p id="cast-hint">Підключіться до телевізора, щоб почати.</p></div>
-          <div><label class="url-label" for="url">Посилання на відео або стрім</label><div class="url-field"><svg aria-hidden="true"><use href="#i-link"/></svg><input id="url" type="url" required placeholder="https://www.twitch.tv/cs2_maincast" autocomplete="off" spellcheck="false"></div><label class="url-label" for="link-name">Назва (необов’язково)</label><div class="url-field"><input id="link-name" type="text" maxlength="200" placeholder="Наприклад, CS2 Maincast" autocomplete="off"></div><div class="form-bottom"><div class="formats" aria-label="Підтримувані джерела"><span class="format">YouTube</span><span class="format">Twitch</span><span class="format">HLS / M3U8</span></div><div class="form-actions"><button type="button" class="save-button" id="save-link">Зберегти</button><button type="submit" class="primary" id="cast-button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>На телевізор</span></button></div></div></div>
+          <div><label class="url-label" for="url">Посилання на відео або стрім</label><div class="url-field"><svg aria-hidden="true"><use href="#i-link"/></svg><input id="url" type="url" required placeholder="https://www.twitch.tv/cs2_maincast" autocomplete="off" spellcheck="false"></div><label class="url-label" for="link-name">Назва (необов’язково)</label><div class="url-field"><input id="link-name" type="text" maxlength="200" placeholder="Наприклад, CS2 Maincast" autocomplete="off"></div><div class="form-bottom"><div class="formats" aria-label="Підтримувані джерела"><span class="format">YouTube</span><span class="format">Twitch</span><span class="format">HLS / M3U8</span></div><div class="form-actions"><button type="button" class="save-button" id="save-link">Зберегти</button><button type="button" class="save-button" id="queue-add">В чергу</button><button type="submit" class="primary" id="cast-button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>На телевізор</span></button></div></div></div>
         </form>
-        <article class="panel now"><div class="panel-label">Ваш канал <span class="badge" id="play-badge"><i class="dot"></i><span>Перевірка</span></span></div><div class="screen-area"><div class="screen" id="screen" hidden><svg aria-hidden="true"><use href="#i-cast"/></svg></div><div class="welcome-preview" id="welcome-preview"><video autoplay muted loop playsinline poster="/assets/welcome.png" src="/assets/welcome.mp4?v=2" aria-label="Анімована вітальна заставка"></video><div class="welcome-clock"><strong id="welcome-time">—:—</strong><span id="welcome-date"></span></div></div></div><h3 id="now-title">Ваш канал готовий</h3><a class="source" id="now-source" target="_blank" rel="noopener noreferrer">Підключіться, щоб увімкнути заставку</a><div class="progress" id="progress" hidden><div class="progress-row"><button class="pause-button" type="button" id="pause-button" aria-label="Пауза" title="Пауза" disabled><svg aria-hidden="true"><use id="pause-icon" href="#i-pause"/></svg></button><input id="progress-range" type="range" min="0" max="1" step="1" value="0" aria-label="Позиція відео"></div><div class="progress-times"><span id="progress-time">0:00</span><span id="progress-duration">0:00</span></div></div><div class="now-meta"><label>Якість<select id="quality"><option value="">Авто</option><option value="2160">4K</option><option value="1440">1440p</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></label><span class="stability" id="stability" title="Швидкість формування потоку відносно реального часу за останні 5 с; просідання — секунди нижче 0.8× за останню хвилину">Потік —</span></div><div class="now-bottom"><span>У черзі <strong id="queue-count">0</strong></span><div class="now-actions"><button class="save-button" type="button" id="save-current" disabled>Зберегти</button><button class="stop" type="button" id="stop-button" disabled><svg aria-hidden="true"><use href="#i-stop"/></svg>На заставку</button></div></div></article>
+        <article class="panel now"><div class="panel-label">Ваш канал <span class="badge" id="play-badge"><i class="dot"></i><span>Перевірка</span></span></div><div class="screen-area"><div class="screen" id="screen" hidden><svg aria-hidden="true"><use href="#i-cast"/></svg></div><div class="welcome-preview" id="welcome-preview"><video autoplay muted loop playsinline poster="/assets/welcome.png" src="/assets/welcome.mp4?v=2" aria-label="Анімована вітальна заставка"></video><div class="welcome-clock"><strong id="welcome-time">—:—</strong><span id="welcome-date"></span></div></div></div><h3 id="now-title">Ваш канал готовий</h3><a class="source" id="now-source" target="_blank" rel="noopener noreferrer">Підключіться, щоб увімкнути заставку</a><div class="progress" id="progress" hidden><div class="progress-row"><button class="pause-button" type="button" id="pause-button" aria-label="Пауза" title="Пауза" disabled><svg aria-hidden="true"><use id="pause-icon" href="#i-pause"/></svg></button><input id="progress-range" type="range" min="0" max="1" step="1" value="0" aria-label="Позиція відео"></div><div class="progress-times"><span id="progress-time">0:00</span><span id="progress-duration">0:00</span></div></div><div class="now-meta"><label>Якість<select id="quality"><option value="">Авто</option><option value="2160">4K</option><option value="1440">1440p</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></label><span class="stability" id="stability" title="Швидкість формування потоку відносно реального часу за останні 5 с; просідання — секунди нижче 0.8× за останню хвилину">Потік —</span></div><div class="now-bottom"><span>У черзі <strong id="queue-count">0</strong></span><div class="now-actions"><button class="save-button" type="button" id="queue-next" title="Увімкнути наступне з черги" disabled>Далі</button><button class="save-button" type="button" id="save-current" disabled>Зберегти</button><button class="stop" type="button" id="stop-button" disabled><svg aria-hidden="true"><use href="#i-stop"/></svg>На заставку</button></div></div></article>
       </div>
+      <div id="queue-section" hidden><div class="section-label"><h2>Черга</h2><button class="text-button" type="button" id="queue-clear">Очистити</button></div><article class="panel" id="queue"></article></div>
       <div class="section-label"><h2>Збережені посилання</h2></div>
       <article class="panel" id="links"></article>
       <div class="section-label"><h2>Ваш простір</h2><button class="text-button" type="button" data-tab="status">Деталі підключення <svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
@@ -307,6 +308,8 @@ function updateControls() {
   $('cast-button').querySelector('span').textContent = posting || latest?.busy ? 'Зачекайте…' : 'На телевізор';
   $('stop-button').disabled = posting || !latest?.connected || !latest?.url;
   $('save-current').disabled = posting || !latest?.link;
+  $('queue-add').disabled = $('cast-button').disabled;
+  $('queue-next').disabled = posting || !latest?.queue?.length;
   $('save-link').disabled = posting;
   $('session-toggle').disabled = posting || !latest || Boolean(latest.busy);
   $('session-toggle').dataset.connected = String(Boolean(latest?.connected));
@@ -375,7 +378,8 @@ function render(s) {
   $('now-source').removeAttribute('href');
   if (s.url && /^https?:\/\//i.test(s.url)) $('now-source').href = s.url;
   $('now-source').title = s.url || '';
-  $('queue-count').textContent = s.queue_left;
+  $('queue-count').textContent = s.queue.length;
+  renderQueue(s.queue);
   if (document.activeElement !== $('quality')) $('quality').value = s.quality ?? '';
   const stability = s.stability;
   $('stability').textContent = s.tv_dropped ? `Телевізор не отримує потік${s.tv_state ? ` · ${transport}` : ''}` : stability ? `Потік ${stability.speed.toFixed(2)}× · просідань ${stability.stalls}/хв` : 'Потік —';
@@ -445,6 +449,24 @@ async function refreshLinks() {
     if (response.ok) renderLinks((await response.json()).links);
   } catch {}
 }
+function renderQueue(queue) {
+  $('queue-section').hidden = !queue.length;
+  $('queue').replaceChildren(...queue.map(entry => {
+    const row = document.createElement('div');
+    row.className = 'link-row';
+    const info = row.appendChild(document.createElement('div'));
+    info.className = 'link-info';
+    info.appendChild(document.createElement('strong')).textContent = entry.title || entry.url;
+    info.appendChild(document.createElement('span')).textContent = entry.url;
+    info.title = entry.url;
+    const remove = row.appendChild(document.createElement('button'));
+    remove.type = 'button';
+    remove.className = 'stop';
+    remove.textContent = 'Прибрати';
+    remove.addEventListener('click', () => post('/api/queue/delete',{id:entry.id}));
+    return row;
+  }));
+}
 function renderLinks(links) {
   savedLinks = new Set(links.map(link => link.url));
   const rows = links.map(link => {
@@ -455,15 +477,17 @@ function renderLinks(links) {
     info.appendChild(document.createElement('strong')).textContent = link.name;
     info.appendChild(document.createElement('span')).textContent = link.page_url || link.url;
     info.title = link.url;
-    const action = row.appendChild(document.createElement('button'));
-    action.type = 'button';
-    action.className = 'save-button';
-    action.textContent = 'На телевізор';
-    action.addEventListener('click', async () => {
-      if (!latest?.connected && !await post('/api/connect')) return;
-      const {name,...source} = link;
-      post('/api/cast',{...source,title:name});
-    });
+    for (const [label,path] of [['На телевізор','/api/cast'],['В чергу','/api/queue']]) {
+      const action = row.appendChild(document.createElement('button'));
+      action.type = 'button';
+      action.className = 'save-button';
+      action.textContent = label;
+      action.addEventListener('click', async () => {
+        if (!latest?.connected && !await post('/api/connect')) return;
+        const {name,...source} = link;
+        post(path,{...source,title:name});
+      });
+    }
     if (link.page_url) {
       const page = row.appendChild(document.createElement('button'));
       page.type = 'button';
@@ -497,6 +521,11 @@ $('save-current').addEventListener('click', async () => {
 });
 refreshLinks();
 $('cast-form').addEventListener('submit', event => { event.preventDefault(); post('/api/cast',{url:$('url').value.trim(),title:$('link-name').value.trim()}); });
+$('queue-add').addEventListener('click', async () => {
+  if ($('url').reportValidity() && await post('/api/queue',{url:$('url').value.trim(),title:$('link-name').value.trim()})) $('cast-form').reset();
+});
+$('queue-next').addEventListener('click', () => post('/api/queue/next'));
+$('queue-clear').addEventListener('click', () => post('/api/queue/clear'));
 $('stop-button').addEventListener('click', () => post('/api/stop'));
 $('quality').addEventListener('change', () => post('/api/quality',{height:$('quality').value ? Number($('quality').value) : null}));
 $('pause-button').addEventListener('click', async () => {

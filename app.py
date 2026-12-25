@@ -221,7 +221,8 @@ def status_snapshot():
             "stability": state["stats"].snapshot() if state["connected"] and state["stats"] else None,
             "tv_dropped": stream_dropped(),
             "timezone": os.environ.get("TZ", "Europe/Berlin"),
-            "queue_left": len(state["queue"]), "busy": state["busy"],
+            "queue": [{key: entry.get(key) for key in ("id", "title", "url")} for entry in state["queue"]],
+            "busy": state["busy"],
             "layout": layout.copy(),
             "uptime": max(0, int(now - STARTED_AT)),
             "server": {"host": server_address.hostname, "url": PUBLIC_BASE_URL},
@@ -295,7 +296,27 @@ def expand_playlist(url):
     if out.returncode != 0:
         raise RuntimeError((out.stderr.strip().splitlines() or ["yt-dlp failed"])[-1])
     entries = json.loads(out.stdout).get("entries") or []
-    return [f"https://www.youtube.com/watch?v={e['id']}" for e in entries if e.get("id")]
+    return [{"url": f"https://www.youtube.com/watch?v={e['id']}", "title": e.get("title") or ""} for e in entries if e.get("id")]
+
+
+def expand_source(source):
+    if not is_playlist(source["url"]):
+        return [source]
+    entries = expand_playlist(source["url"])
+    if not entries:
+        raise RuntimeError("плейлист порожній або недоступний")
+    return entries
+
+
+def queue_entries(*sources):
+    return [{**source, "id": secrets.token_hex(4)} for source in sources]
+
+
+def advance_queue():
+    """Call with state_lock held."""
+    entry = state["queue"].pop(0) if state["queue"] else None
+    state.update(source=entry, url=entry and entry["url"], active_url=None, start=0, since=None, paused=False, error=None)
+    state["gen"] += 1
 
 
 def is_page(url, options):
@@ -474,14 +495,9 @@ def source_finished(generation, url, failed):
         if state["connected"] and state["gen"] == generation and state["url"] == url:
             journal.add("error" if failed else "info", "Збій джерела" if failed else "Джерело завершилось",
                         (state["source"] or {}).get("title"), url, failed, current_link())
-            state["url"] = state["queue"].pop(0) if state["queue"] else None
-            state["source"] = None
-            state["active_url"] = None
-            state["start"] = 0
-            state["since"] = None
-            state["paused"] = False
-            state["gen"] += 1
-            state["error"] = "Джерело недоступне. Повертаємо вітальний екран." if failed else None
+            advance_queue()
+            if failed:
+                state["error"] = "Джерело недоступне. " + ("Вмикаємо наступне з черги." if state["url"] else "Повертаємо вітальний екран.")
 
 
 def start_playback(url):
@@ -537,29 +553,56 @@ def start_playback(url):
             state["busy"] = False
 
 
+def title_twitch(source):
+    if not source["title"] and is_twitch(source["url"]):
+        source["title"] = "Twitch: " + urlsplit(source["url"]).path.strip("/")
+
+
 def cast(url, source=None):
-    if source and not source["title"] and is_twitch(url):
-        source["title"] = "Twitch: " + urlsplit(url).path.strip("/")
-    page = (source or {}).get("page_url")
-    journal.add("info", "Надіслано в TVCast", (source or {}).get("title"), url, f"Сторінка: {page}" if page else "")
+    source = source or {"url": url, "title": ""}
+    title_twitch(source)
+    page = source.get("page_url")
+    journal.add("info", "Надіслано в TVCast", source["title"], url, f"Сторінка: {page}" if page else "")
     with state_lock:
         if not state["connected"]:
             raise RuntimeError("Спершу підключіться до телевізора")
     refresh_network(force=True)
     if not TV_CONTROL_URL or not PUBLIC_BASE_URL:
         raise RuntimeError("Телевізор ще не знайдено в мережі")
-    if is_playlist(url):
-        entries = expand_playlist(url)
-        if not entries:
-            raise RuntimeError("плейлист порожній або недоступний")
-        with state_lock:
-            state["source"] = None
-            state["queue"] = entries[1:]
-        return start_playback(entries[0])
+    first, *rest = expand_source(source)
     with state_lock:
-        state["source"] = source
+        state["source"] = first
+        state["queue"] = queue_entries(*rest) + state["queue"]
+    start_playback(first["url"])
+
+
+def enqueue(source):
+    title_twitch(source)
+    entries = queue_entries(*expand_source(source))
+    with state_lock:
+        if not state["connected"]:
+            raise RuntimeError("Спершу підключіться до телевізора")
+        state["queue"] += entries
+        if not state["url"]:
+            advance_queue()
+    journal.add("info", "Додано в чергу", source["title"], source["url"])
+
+
+def play_next():
+    with state_lock:
+        if not state["connected"] or not state["queue"]:
+            raise RuntimeError("Черга порожня")
+        advance_queue()
+
+
+def remove_from_queue(entry_id):
+    with state_lock:
+        state["queue"] = [entry for entry in state["queue"] if entry["id"] != entry_id]
+
+
+def clear_queue():
+    with state_lock:
         state["queue"] = []
-    start_playback(url)
 
 
 def connect():
@@ -813,15 +856,27 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception as exc:
                     return self._json(502, {"error": str(exc)})
             return self._json(200, {"ok": True, "layout": settings, "applied": connected})
-        if path == "/api/cast":
+        if path in ("/api/cast", "/api/queue"):
             try:
                 source = validate_source(body)
             except ValueError as exc:
                 return self._json(400, {"error": str(exc)})
             try:
-                cast(source["url"], source)
+                cast(source["url"], source) if path == "/api/cast" else enqueue(source)
             except Exception as exc:
                 return self._json(502, {"error": str(exc)})
+            return self._json(200, {"ok": True})
+        if path == "/api/queue/next":
+            try:
+                play_next()
+            except RuntimeError as exc:
+                return self._json(409, {"error": str(exc)})
+            return self._json(200, {"ok": True})
+        if path == "/api/queue/delete":
+            remove_from_queue(body.get("id"))
+            return self._json(200, {"ok": True})
+        if path == "/api/queue/clear":
+            clear_queue()
             return self._json(200, {"ok": True})
         if path == "/api/pause":
             try:

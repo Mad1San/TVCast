@@ -47,9 +47,10 @@ class ChannelTests(unittest.TestCase):
         self.assertIsNotNone(app.state["error"])
 
     def test_finished_playlist_video_advances_without_tv_restart(self):
-        app.state.update(connected=True, url="first", queue=["second"], gen=3)
+        app.state.update(connected=True, url="first", queue=app.queue_entries({"url": "second", "title": "Друге"}), gen=3)
         app.source_finished(3, "first", False)
         self.assertEqual(app.state["url"], "second")
+        self.assertEqual(app.state["source"]["title"], "Друге")
 
     def test_stale_completion_does_not_replace_new_source(self):
         app.state.update(connected=True, url="new", gen=4)
@@ -76,6 +77,42 @@ class ChannelTests(unittest.TestCase):
     def test_cast_requires_connection(self):
         with self.assertRaisesRegex(RuntimeError, "підключ"):
             app.cast("https://www.twitch.tv/cs2_maincast")
+
+    def test_queue_starts_on_welcome_then_waits_and_can_be_skipped_or_edited(self):
+        with self.assertRaises(RuntimeError):
+            app.enqueue({"url": "https://example.com/a.mp4", "title": ""})
+        app.state["connected"] = True
+        headers = {"Referer": "https://example.com/"}
+        with patch.object(app, "soap") as soap:
+            for name in "abcd":
+                app.enqueue({"url": f"https://example.com/{name}.mp4", "title": name, "kind": "media", "headers": headers})
+            self.assertEqual(app.state["url"], "https://example.com/a.mp4")
+            self.assertEqual([entry["title"] for entry in app.state["queue"]], ["b", "c", "d"])
+            app.remove_from_queue(app.state["queue"][1]["id"])
+            app.play_next()
+            self.assertEqual(app.state["url"], "https://example.com/b.mp4")
+            self.assertEqual(app.current_link()["headers"], headers)
+            app.cast("https://example.com/now.mp4", {"url": "https://example.com/now.mp4", "title": "now"})
+            self.assertEqual([entry["title"] for entry in app.state["queue"]], ["d"])
+            app.clear_queue()
+            with self.assertRaises(RuntimeError):
+                app.play_next()
+        soap.assert_not_called()
+        self.assertEqual(app.state["url"], "https://example.com/now.mp4")
+
+    def test_queued_playlist_is_expanded(self):
+        app.state.update(connected=True, url="playing")
+        entries = [{"url": f"https://www.youtube.com/watch?v={name}", "title": name} for name in "ab"]
+        with patch.object(app, "expand_playlist", return_value=entries):
+            app.enqueue({"url": "https://www.youtube.com/playlist?list=PL1", "title": ""})
+        self.assertEqual([entry["title"] for entry in app.state["queue"]], ["a", "b"])
+        self.assertEqual(app.state["url"], "playing")
+
+    def test_failed_source_with_queue_does_not_announce_welcome(self):
+        app.state.update(connected=True, url="broken", gen=3, queue=app.queue_entries({"url": "next", "title": ""}))
+        app.source_finished(3, "broken", "403")
+        self.assertEqual(app.state["url"], "next")
+        self.assertNotIn("вітальний", app.state["error"])
 
 
 if __name__ == "__main__":

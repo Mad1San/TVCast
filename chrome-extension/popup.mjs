@@ -20,6 +20,7 @@ function notice(text, good = false) {
 function controls() {
   const source = candidates.find(source => source.url === selected);
   $('send').disabled = busy || !source || source.blocked || (encrypted && !manual) || (source?.type === 'page' && !manual);
+  $('enqueue').disabled = $('send').disabled;
   $('scan').disabled = busy;
   $('send').firstChild.textContent = busy ? 'Зачекайте… ' : manual ? 'Відправити вибране ' : 'Відправити на сервер ';
 }
@@ -83,15 +84,18 @@ async function run(action) {
   finally { busy = false;controls(); }
 }
 $('scan').addEventListener('click',() => run(scan));
-$('send').addEventListener('click',() => run(async () => {
+const submit = queue => run(async () => {
   const chosen = manual ? selected : null;
   await scan();
   if (chosen) selected = chosen;
   const source = candidates.find(source => source.url === selected);
   if (!source || source.blocked || (encrypted && !manual)) throw new Error('Не знайдено доступне джерело. Запустіть відео й повторіть сканування.');
-  await message('send',{source});pendingURL = source.url;
+  await message('send',{source,queue});pendingURL = queue ? null : source.url;
   await refreshStatus();
-}));
+  if (queue) notice('Додано в чергу TVCast.',true);
+});
+$('send').addEventListener('click',() => submit(false));
+$('enqueue').addEventListener('click',() => submit(true));
 $('server-form').addEventListener('submit',event => {
   event.preventDefault();run(async () => {
     const result = await message('settings',{server:$('server').value.trim()});$('server').value = result.server;

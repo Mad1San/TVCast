@@ -126,7 +126,7 @@ async function dispatch(message) {
     if (!source || source.blocked || !httpURL(source.url)) throw new Error('Це джерело не можна передати серверу.');
     const status = await api('/api/status');
     if (!status.connected) await api('/api/connect',{});
-    await api('/api/cast',{
+    await api(message.queue ? '/api/queue' : '/api/cast',{
       url:source.url,kind:source.kind,headers:source.headers || {},
       page_url:source.page_url,title:source.title,
     });
