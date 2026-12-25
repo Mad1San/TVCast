@@ -12,7 +12,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone as dt_timezone
 from urllib.parse import parse_qs, urlsplit
 from xml.sax.saxutils import escape
 from zoneinfo import ZoneInfo
@@ -310,10 +310,17 @@ def ytdlp_track(url, fmt, headers=None, height=None):
     return subprocess.Popen(cmd + [url], stdout=subprocess.PIPE, start_new_session=True)
 
 
+def local_now():
+    try:
+        return datetime.now(ZoneInfo(os.environ.get("TZ", "Europe/Berlin")))
+    except Exception:
+        return datetime.now(dt_timezone.utc)
+
+
 def update_clock(source):
     if not source.clock:
         return
-    now = datetime.now(ZoneInfo(os.environ.get("TZ", "Europe/Berlin")))
+    now = local_now()
     weekdays = ("Понеділок", "Вівторок", "Середа", "Четвер", "П’ятниця", "Субота", "Неділя")
     months = ("січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада", "грудня")
     values = (now.strftime("%H:%M"), f"{weekdays[now.weekday()]}, {now.day} {months[now.month - 1]}")
