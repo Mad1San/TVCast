@@ -1,0 +1,24 @@
+name: Release extension
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the tag matches the manifest version
+        run: test "v$(jq -r .version chrome-extension/manifest.json)" = "$GITHUB_REF_NAME"
+      - run: node --test chrome-extension/tests/media.test.mjs
+      - name: Build archive
+        working-directory: chrome-extension
+        run: zip -r ../tvcast-chrome-extension.zip . -x 'tests/*'
+      - name: Publish release
+        run: gh release create "$GITHUB_REF_NAME" tvcast-chrome-extension.zip --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
