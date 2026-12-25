@@ -49,6 +49,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(html.encode())
         if path == "/master.m3u8":
             return self.reply(b"#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=100000\nstream.m3u8\n", "application/vnd.apple.mpegurl")
+        if path == "/audio.m3u8":
+            return self.reply(b'#EXTM3U\n#EXT-X-MAP:URI="/audio-init"\n#EXTINF:4,\n1.m4s\n#EXTINF:4,\n2.m4s\n', "application/vnd.apple.mpegurl")
+        if path == "/audio-init":
+            return self.reply((self.server.directory / "audio.mp4").read_bytes(), "application/octet-stream")
         if path == "/blank":
             return self.reply(b"<!doctype html><title>Empty page</title><p>No video</p>")
         if path in ("/chunk.m4s", "/other.mp4"):
@@ -76,6 +80,10 @@ with tempfile.TemporaryDirectory() as directory:
             "ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=blue:size=320x180:rate=25",
             "-t", "3", "-c:v", codec, "-b:v", "150k", str(directory / f"sample.{extension}"),
         ], check=True, timeout=20)
+    subprocess.run([
+        "ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine", "-t", "1", "-c:a", "aac",
+        "-movflags", "+empty_moov+default_base_moof+frag_keyframe", str(directory / "audio.mp4"),
+    ], check=True, timeout=20)
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     server.directory = directory
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -93,8 +101,13 @@ with tempfile.TemporaryDirectory() as directory:
             context.add_cookies([{"name":"session","value":"private","url":base}])
             page = context.pages[0] if context.pages else context.new_page()
             page.goto(base + "/watch")
+            page.reload()
             frame = page.frame(url=f"http://localhost:{server.server_port}/player")
             frame.wait_for_function("document.getElementById('video').readyState >= 2 && !document.getElementById('video').paused")
+            page.evaluate("history.pushState({}, '', '/watch?channel=5')")
+            page.wait_for_timeout(300)
+            frame.evaluate("fetch('/audio.m3u8').then(response => response.text())")
+            page.wait_for_timeout(300)
             cdp = context.new_cdp_session(page)
             with context.expect_page() as pending:
                 cdp.send("Target.createTarget", {"url":f"chrome-extension://{extension_id}/popup.html", "background":True})
@@ -105,6 +118,8 @@ with tempfile.TemporaryDirectory() as directory:
             assert rows.count() >= 2, popup.locator('body').inner_text()
             selected = popup.locator('input[name=source]:checked').input_value()
             assert '/master.m3u8?token=signed' in selected, selected
+            audio = rows.filter(has=popup.locator('input[value$="/audio.m3u8"]'))
+            assert 'Лише звук' in audio.inner_text(), audio.inner_text()
             popup.locator('#send').click()
             popup.locator('#message').filter(has_text='вже у вашому ефірі').wait_for()
             assert [path for path, _ in calls] == ['/api/connect','/api/cast'], calls

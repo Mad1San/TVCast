@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {mediaType, providerURL, buildCandidates, preferMasters} from '../media.mjs';
+import {mediaType, providerURL, buildCandidates, playlistRole, trackRole, rankSources} from '../media.mjs';
 
 test('recognizes manifests and files with signed query strings and MIME-only sources', () => {
   assert.equal(mediaType('https://cdn.example/playlist.m3u8?token=abc'), 'hls');
@@ -73,20 +73,54 @@ test('does not reuse a previous document video after navigation', () => {
   assert.equal(candidates.length,0);
 });
 
-test('master playlist outranks its fresher audio-only track but not the main player', () => {
-  const frames=[
-    {frameId:0,result:{url:'https://tv.example/live',videos:[{sources:['blob:https://tv.example/1'],playing:true,visible:true,area:400000}],resources:[],iframes:[]}},
-    {frameId:3,result:{url:'https://ads.example',videos:[],resources:[],iframes:[]}},
-  ];
-  const master='https://hls.example/stream/abc.m3u8';
-  const ad='https://ads.example/ad.m3u8';
-  const candidates=buildCandidates({url:'https://tv.example/live'},frames,[
-    {url:master,kind:'hls',frameId:0,time:1000},
-    {url:'https://hls.example/stream/audio.m3u8',kind:'hls',frameId:0,time:60000},
-    {url:ad,kind:'hls',frameId:3,time:60000},
-  ],60000);
-  assert.notEqual(candidates[0].url,master);
-  assert.equal(preferMasters(candidates,new Set([master,ad]))[0].url,master);
+const live = [{frameId:0,result:{url:'https://tv.example/live',videos:[{sources:['blob:https://tv.example/1'],playing:true,visible:true,area:400000}],resources:[],iframes:[]}}];
+const hls = (name,time,more = {}) => ({url:`https://hls.example/${name}`,kind:'hls',frameId:0,time,...more});
+const ranked = (frames,network,roles) => rankSources(
+  buildCandidates({url:'https://tv.example/live'},frames,network,60000),new Map(Object.entries(roles))).map(source => source.url);
+
+test('reads the role of a playlist from its content', () => {
+  assert.equal(playlistRole('#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nv.m3u8'),'master');
+  assert.equal(playlistRole('#EXTM3U\n#EXTINF:4,\n1.ts\n#EXTINF:4,\n2.ts'),'stream');
+  assert.equal(playlistRole('#EXTM3U\n#EXTINF:4,\n1.aac?t=1\n#EXTINF:4,\n2.aac?t=2'),'audio');
+  assert.equal(playlistRole('#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:30, no desc\nhttps://hls.example/empty.ts\n'),'dead');
+  assert.equal(playlistRole('#EXTM3U\n#EXTINF:30,\nmovie.ts\n#EXT-X-ENDLIST'),'stream');
+  assert.equal(playlistRole('<html>403</html>'),null);
+});
+
+test('reads the tracks of an MP4 init segment', () => {
+  const handler = type => `hdlr${'\0'.repeat(8)}${type}`;
+  assert.equal(trackRole(handler('soun')),'audio');
+  assert.equal(trackRole(handler('vide')),'video');
+  assert.equal(trackRole(handler('vide') + handler('soun')),'stream');
+  assert.equal(trackRole(''),'stream');
+});
+
+test('keeps every source but orders master, muxed, video-only, audio-only, dead', () => {
+  const [master,stream,video,audio,dead] = ['a','b','c','d','e'].map(name => `https://hls.example/${name}`);
+  const network = ['a','b','c','d','e'].map((name,index) => hls(name,40000 + index * 5000));
+  const urls = ranked(live,network,{[master]:'master',[stream]:'stream',[video]:'video',[audio]:'audio',[dead]:'dead'});
+  assert.deepEqual(urls.filter(url => url.startsWith('https://hls.')),[master,stream,video,audio,dead]);
+  assert.deepEqual(urls.slice(-2),[audio,dead]);
+});
+
+test('master wins over a track from another host but not over the main player', () => {
+  const frames = [...live,{frameId:3,result:{url:'https://ads.example',videos:[],resources:[],iframes:[]}}];
+  const master = 'https://hls3.example/master';
+  const track = 'https://hls5.example/audio';
+  const ad = 'https://ads.example/ad.m3u8';
+  const urls = ranked(frames,[hls('',1000,{url:master}),hls('',60000,{url:track}),hls('',60000,{url:ad,frameId:3})],
+    {[master]:'master',[track]:'audio',[ad]:'master'});
+  assert.equal(urls[0],master);
+});
+
+test('the latest channel comes first and one left behind by navigation yields to it', () => {
+  const [old,current,audio] = ['old','current','audio'].map(name => `https://hls.example/${name}`);
+  const roles = {[old]:'master',[current]:'master',[audio]:'audio'};
+  assert.equal(ranked(live,[hls('old',50000),hls('current',58000)],roles)[0],current);
+  assert.equal(ranked(live,[hls('old',50000,{stale:true}),hls('current',58000)],{...roles,[current]:'stream'})[0],current);
+  assert.equal(ranked(live,[hls('old',1000,{stale:true}),hls('audio',60000)],roles)[0],old);
+  const file = 'https://cdn.example/next.mp4';
+  assert.equal(ranked(live,[hls('old',1000,{stale:true}),{url:file,kind:'video',frameId:0,time:60000}],roles)[0],file);
 });
 
 test('main playing iframe outranks a smaller simultaneously playing advertisement', () => {

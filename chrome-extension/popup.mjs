@@ -1,3 +1,5 @@
+import {unwatchable} from './media.mjs';
+
 const $ = id => document.getElementById(id);
 let tabId;
 let candidates = [];
@@ -19,7 +21,7 @@ function notice(text, good = false) {
 }
 function controls() {
   const source = candidates.find(source => source.url === selected);
-  $('send').disabled = busy || !source || source.blocked || (encrypted && !manual) || (source?.type === 'page' && !manual);
+  $('send').disabled = busy || !source || source.blocked || (encrypted && !manual) || (!manual && (source?.type === 'page' || unwatchable(source)));
   $('enqueue').disabled = $('send').disabled;
   $('scan').disabled = busy;
   $('send').firstChild.textContent = busy ? 'Зачекайте… ' : manual ? 'Відправити вибране ' : 'Відправити на сервер ';
@@ -37,7 +39,7 @@ function renderSources() {
     const body = document.createElement('div');body.className = 'source-body';
     const title = document.createElement('div');title.className = 'source-title';
     const label = document.createElement('span');
-    label.textContent = source.provider || ({hls:'HLS-трансляція',dash:'DASH-трансляція',video:'Відеофайл',page:'Сторінка плеєра'}[source.type]) || `Відео ${index + 1}`;
+    label.textContent = source.provider || ({master:'Загальний плейлист',video:'Лише відео, без звуку',audio:'Лише звук',dead:'Неактивна трансляція'}[source.role]) || ({hls:'HLS-трансляція',dash:'DASH-трансляція',video:'Відеофайл',page:'Сторінка плеєра'}[source.type]) || `Відео ${index + 1}`;
     const tag = document.createElement('span');tag.className = 'tag';
     tag.textContent = source.blocked ? 'DRM' : source.playing ? 'Активне' : source.type === 'page' ? 'Резерв' : 'Джерело';
     title.append(label,tag);
@@ -58,9 +60,9 @@ async function scan() {
   if (!manual || !candidates.some(source => source.url === selected)) {
     selected = candidates.find(source => !source.blocked)?.url || null;manual = false;
   }
-  const direct = candidates.some(source => source.type !== 'page' && !source.blocked);
+  const direct = candidates.some(source => source.type !== 'page' && !source.blocked && !unwatchable(source));
   $('hint').textContent = encrypted ? 'Активний плеєр використовує DRM. Його не можна передати як звичайний відеопотік.'
-    : candidates.length && !direct ? 'Поки знайдено лише сторінки плеєрів. Запустіть відео й повторіть пошук або виберіть резервну сторінку вручну.'
+    : candidates.length && !direct ? 'Повного відео поки не знайдено. Оновіть сторінку, запустіть відео й повторіть пошук або виберіть джерело вручну.'
     : candidates.length ? 'Активне джерело вибране автоматично. За потреби оберіть інше нижче.'
       : 'Якщо відео вже грає, перезапустіть його: так розширення побачить запит до потоку.';
   renderSources();
@@ -89,7 +91,7 @@ const submit = queue => run(async () => {
   await scan();
   if (chosen) selected = chosen;
   const source = candidates.find(source => source.url === selected);
-  if (!source || source.blocked || (encrypted && !manual)) throw new Error('Не знайдено доступне джерело. Запустіть відео й повторіть сканування.');
+  if (!source || source.blocked || (!manual && (encrypted || unwatchable(source)))) throw new Error('Не знайдено доступне джерело. Запустіть відео й повторіть сканування.');
   await message('send',{source,queue});pendingURL = queue ? null : source.url;
   await refreshStatus();
   if (queue) notice('Додано в чергу TVCast.',true);

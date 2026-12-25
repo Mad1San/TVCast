@@ -1,9 +1,10 @@
-import {httpURL, mediaType, buildCandidates, preferMasters} from './media.mjs';
+import {httpURL, mediaType, buildCandidates, playlistRole, trackRole, rankSources} from './media.mjs';
 import {scanFrame, scanPlayerConfig} from './scan.mjs';
 
 const requests = new Map();
 const writes = new Map();
 const epochs = new Map();
+const navigations = new Set();
 const headerNames = new Map([['referer','Referer'],['origin','Origin'],['user-agent','User-Agent']]);
 const filter = {urls:['http://*/*','https://*/*'],types:['media','xmlhttprequest','other','sub_frame']};
 
@@ -19,6 +20,17 @@ function clearTab(tabId) {
   writeSession(key,() => chrome.storage.session.remove(key));
 }
 
+/** Single-page sites change the address around the only request for the master playlist, so nothing is dropped. */
+function markStale(tabId, now) {
+  const key = `media:${tabId}`;
+  writeSession(key,async () => {
+    const stored = (await chrome.storage.session.get(key))[key] || [];
+    await chrome.storage.session.set({[key]:stored.map(entry => now - entry.time > 10000 ? {...entry,stale:true} : entry)});
+  });
+}
+
+chrome.webRequest.onHeadersReceived.addListener(details => { navigations.add(details.tabId); },
+  {urls:filter.urls,types:['main_frame']});
 chrome.webRequest.onBeforeSendHeaders.addListener(details => {
   if (details.tabId < 0) return;
   const headers = {};
@@ -52,14 +64,22 @@ for (const event of [chrome.webRequest.onCompleted,chrome.webRequest.onErrorOccu
 }
 chrome.tabs.onRemoved.addListener(clearTab);
 chrome.tabs.onUpdated.addListener((tabId,change) => {
-  if (change.url) clearTab(tabId);
+  if (!change.url && change.status !== 'loading') return;
+  if (navigations.delete(tabId)) clearTab(tabId);
+  else if (change.url) markStale(tabId,Date.now());
 });
 
-async function isMaster(url) {
+async function inspect(url) {
+  let role = null;
   try {
     const response = await fetch(url,{signal:AbortSignal.timeout(3000)});
-    return (await response.text()).includes('#EXT-X-STREAM-INF');
-  } catch { return false; }
+    const text = await response.text();
+    role = playlistRole(text);
+    const init = role === 'stream' && text.match(/#EXT-X-MAP:.*?URI="([^"]+)"/)?.[1];
+    if (!init) return role;
+    const segment = await fetch(new URL(init,response.url),{headers:{Range:'bytes=0-65535'},signal:AbortSignal.timeout(3000)});
+    return segment.ok ? trackRole(new TextDecoder('latin1').decode(await segment.arrayBuffer())) : role;
+  } catch { return role; }
 }
 
 async function scan(tabId) {
@@ -80,11 +100,11 @@ async function scan(tabId) {
   await writes.get(key);
   const network = (await chrome.storage.session.get(key))[key] || [];
   const found = buildCandidates(tab,frames,network);
-  const masters = new Set();
+  const roles = new Map();
   await Promise.all(found.filter(source => source.type === 'hls' && !source.blocked).map(async source => {
-    if (await isMaster(source.url)) masters.add(source.url);
+    roles.set(source.url,await inspect(source.url));
   }));
-  const candidates = preferMasters(found,masters);
+  const candidates = rankSources(found,roles);
   for (const candidate of candidates) candidate.headers['User-Agent'] ||= navigator.userAgent;
   const encrypted = frames.some(frame => frame.result.videos?.some(video => video.playing && video.encrypted));
   return {tab:{id:tab.id,url:tab.url,title:tab.title},candidates,encrypted};

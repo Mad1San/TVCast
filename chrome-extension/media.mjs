@@ -75,7 +75,8 @@ export function buildCandidates(tab, frames = [], network = [], now = Date.now()
     const previous = found.get(url);
     if (previous) {
       const preferred = record.score > previous.score ? record : previous;
-      found.set(url, {...preferred, headers:{...previous.headers, ...record.headers}, blocked:previous.blocked || record.blocked});
+      found.set(url, {...preferred, headers:{...previous.headers, ...record.headers}, blocked:previous.blocked || record.blocked,
+        stale:previous.stale || record.stale});
     } else found.set(url, record);
   }
   const topProvider = providerURL(tab.url);
@@ -123,7 +124,7 @@ export function buildCandidates(tab, frames = [], network = [], now = Date.now()
     add({...record,frameId,kind:'media',type,playing,
       score:(type === 'hls' ? 190 : type === 'dash' ? 180 : 125) + (playing ? 190 : 0)
         + (prominence.get(frameId) || 0) + Math.max(0,20 - (now - (record.time || 0))/1000)
-        + (/master/i.test(new URL(record.url).pathname) ? 10 : 0)});
+        + (/master/i.test(new URL(record.url).pathname) ? 10 : 0) - (record.stale ? 200 : 0)});
   }
   return [...found.values()].sort(byRank);
 }
@@ -132,13 +133,34 @@ function byRank(a, b) {
   return Number(a.blocked) - Number(b.blocked) || b.score - a.score;
 }
 
-/** Players re-request track playlists constantly, so an audio-only track would outrank its older master on freshness. */
-export function preferMasters(candidates, masters) {
-  const host = source => new URL(source.url).host;
-  return candidates.map(source => {
-    if (!masters.has(source.url)) return source;
-    const tracks = candidates.filter(other => other.type === 'hls' && !masters.has(other.url)
-      && other.frameId === source.frameId && host(other) === host(source));
-    return {...source,score:Math.max(source.score,...tracks.map(track => track.score + 1 + source.score/1000))};
-  }).sort(byRank);
+/** Reads the content: signed playlist addresses say nothing about what is inside. */
+export function playlistRole(text) {
+  if (text.includes('#EXT-X-STREAM-INF')) return 'master';
+  if (!text.includes('#EXTINF')) return null;
+  const segments = text.split('\n').map(line => line.trim()).filter(line => line && !line.startsWith('#'));
+  // Expired sessions answer with a one-segment stub instead of an error (Sweet.tv).
+  if (segments.length < 2 && !text.includes('#EXT-X-ENDLIST')) return 'dead';
+  return segments.every(line => /\.(?:aac|m4a|mp3|ac3|ec3)(?:\?|$)/i.test(line)) ? 'audio' : 'stream';
+}
+
+export function trackRole(init) {
+  const kinds = new Set([...init.matchAll(/hdlr[^]{8}(vide|soun)/g)].map(match => match[1]));
+  if (kinds.size !== 1) return 'stream';
+  return kinds.has('soun') ? 'audio' : 'video';
+}
+
+export const unwatchable = source => ['audio','dead'].includes(source.role);
+
+/** Players re-request track playlists constantly, so the HLS scores of a frame are handed out again by role, then age. */
+export function rankSources(candidates, roles) {
+  const order = ['master','stream',null,'video','audio','dead'];
+  const sources = candidates.map(source => ({...source,role:roles.get(source.url) ?? null}));
+  for (const frameId of new Set(sources.map(source => source.frameId))) {
+    const group = sources.filter(source => source.type === 'hls' && source.frameId === frameId);
+    const scores = group.map(source => source.score).sort((a,b) => b - a);
+    group.sort((a,b) => unwatchable(a) - unwatchable(b) || Boolean(a.stale) - Boolean(b.stale)
+      || order.indexOf(a.role) - order.indexOf(b.role) || (b.time || 0) - (a.time || 0));
+    group.forEach((source,index) => { source.score = scores[index] - (unwatchable(source) ? 1000 : 0); });
+  }
+  return sources.sort(byRank);
 }
