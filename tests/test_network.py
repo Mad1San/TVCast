@@ -4,7 +4,7 @@ import xml.etree.ElementTree as ET
 from unittest.mock import Mock, patch
 
 import app
-import network
+from tvcast import network
 
 
 def renderer(udn, address):

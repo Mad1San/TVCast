@@ -1,0 +1,5 @@
+.git
+.runtime
+.env
+dist
+**/__pycache__

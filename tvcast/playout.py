@@ -10,7 +10,7 @@ import sys
 import threading
 import time
 
-from journal import describe
+from .journal import describe
 
 
 def stop_process(process):

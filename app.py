@@ -17,12 +17,12 @@ from urllib.parse import parse_qs, urlsplit
 from xml.sax.saxutils import escape
 from zoneinfo import ZoneInfo
 
-from buffer import Prefetch
-from journal import Journal
-from links import Links
-from network import Discovery
-from media_source import validate_source, http_options, is_master, is_media_url, quality_options, resolve_page
-from playout import ContinuousStream, Source, Stability, stop_process
+from tvcast.buffer import Prefetch
+from tvcast.journal import Journal
+from tvcast.links import Links
+from tvcast.network import Discovery
+from tvcast.media_source import validate_source, http_options, is_master, is_media_url, quality_options, resolve_page
+from tvcast.playout import ContinuousStream, Source, Stability, stop_process
 
 TV_CONTROL_URL = None
 TV_EVENT_URL = None
@@ -60,7 +60,7 @@ STREAM_GRACE = 10
 TV_EVENT_PATH = "/api/tv-events/" + secrets.token_urlsafe(18)
 tv_power = {"state": "unknown", "sid": None, "expires": 0, "retry_at": 0}
 
-PAGE = Path(__file__).with_name("index.html").read_text(encoding="utf-8")
+PAGE = Path(__file__).with_name("tvcast").joinpath("index.html").read_text(encoding="utf-8")
 
 
 def validate_layout(settings):

@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import patch
 
 import app
-from links import Links
+from tvcast.links import Links
 
 
 class LinkTests(unittest.TestCase):

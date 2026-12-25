@@ -10,7 +10,7 @@ import unittest
 import app
 from unittest.mock import patch
 
-from playout import ContinuousStream, Stability
+from tvcast.playout import ContinuousStream, Stability
 
 
 class PlayoutTests(unittest.TestCase):
@@ -189,8 +189,8 @@ class StabilityTests(unittest.TestCase):
             return [f"frame=1\n".encode(), f"out_time_us={us}\n".encode(), b"speed=1x\n", b"progress=continue\n"]
         lines = block(0) + block(0) + block(0) + block("N/A") + block(0) + block(1000000) + [b"Error: broken\n"] + block(1500000) + block(2250000)
         clock = iter([0, 0, 0, 0, 0, 1, 2, 3])
-        with patch("playout.time.monotonic", lambda: next(clock)), patch("playout.sys.stderr") as stderr, \
-                patch("playout.threading.Thread") as thread:
+        with patch("tvcast.playout.time.monotonic", lambda: next(clock)), patch("tvcast.playout.sys.stderr") as stderr, \
+                patch("tvcast.playout.threading.Thread") as thread:
             stats = Stability(None)
             stats.watch(io.BytesIO(b"".join(lines)))
         thread.return_value.start.assert_called_once()

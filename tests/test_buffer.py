@@ -5,8 +5,8 @@ import threading
 import unittest
 from unittest.mock import patch
 
-import buffer
-from buffer import Prefetch
+from tvcast import buffer
+from tvcast.buffer import Prefetch
 
 DATA = os.urandom(buffer.CHUNK * 5 + 1234)
 

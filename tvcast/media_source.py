@@ -4,7 +4,7 @@ import subprocess
 from urllib.parse import urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
-from buffer import CONTEXT
+from .buffer import CONTEXT
 
 HEADER_NAMES = {"referer":"Referer", "origin":"Origin", "user-agent":"User-Agent"}
 

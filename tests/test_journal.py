@@ -6,8 +6,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 import app
-from journal import Journal, describe
-from playout import Source, Stability
+from tvcast.journal import Journal, describe
+from tvcast.playout import Source, Stability
 
 
 class JournalTests(unittest.TestCase):

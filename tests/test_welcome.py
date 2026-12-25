@@ -5,7 +5,7 @@ import unittest
 
 class WelcomeMotionTests(unittest.TestCase):
     def test_rain_still_animates_in_the_window(self):
-        video = Path(__file__).with_name("assets") / "welcome.mp4"
+        video = Path(__file__).parents[1] / "assets" / "welcome.mp4"
         result = subprocess.run([
             "ffmpeg", "-v", "error", "-i", str(video), "-t", "4",
             "-vf", "fps=1/2,crop=128:96:1080:100", "-pix_fmt", "gray", "-f", "rawvideo", "pipe:1",
@@ -15,7 +15,7 @@ class WelcomeMotionTests(unittest.TestCase):
         self.assertNotEqual(result.stdout[:size], result.stdout[size:])
 
     def test_room_stays_fixed_across_the_animation(self):
-        video = Path(__file__).with_name("assets") / "welcome.mp4"
+        video = Path(__file__).parents[1] / "assets" / "welcome.mp4"
         result = subprocess.run([
             "ffmpeg", "-v", "error", "-i", str(video),
             "-vf", "fps=1/2,crop=128:96:760:200", "-pix_fmt", "gray", "-f", "rawvideo", "pipe:1",

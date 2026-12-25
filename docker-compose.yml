@@ -1,0 +1,12 @@
+services:
+  tvcast:
+    build: .
+    image: tvcast:local
+    ports:
+      - "7730:7730"
+    environment:
+      TZ: "${TZ:-Europe/Berlin}"
+      TVCAST_HOST: "${TVCAST_HOST:?Set TVCAST_HOST in .env to this computer's LAN hostname or IP}"
+    volumes:
+      - ./.runtime:/app/.runtime
+    restart: unless-stopped

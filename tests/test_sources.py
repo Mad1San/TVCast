@@ -11,7 +11,7 @@ import threading
 import unittest
 from unittest.mock import Mock, patch
 
-from media_source import validate_source, http_options, resolve_page
+from tvcast.media_source import validate_source, http_options, resolve_page
 import app
 
 
@@ -45,7 +45,7 @@ class SourceTests(unittest.TestCase):
         info={"http_headers":{"User-Agent":"Extractor","Cookie":"not-forwarded"},"requested_formats":[
             {"url":"https://cdn.example/video.mp4","vcodec":"avc1","acodec":"none"},
             {"url":"https://cdn.example/audio.m4a","vcodec":"none","acodec":"mp4a"}]}
-        with patch('media_source.subprocess.run',return_value=Mock(returncode=0,stdout=json.dumps(info))) as run:
+        with patch('tvcast.media_source.subprocess.run',return_value=Mock(returncode=0,stdout=json.dumps(info))) as run:
             source=resolve_page("https://player.example/embed",{"Referer":"https://example.com"})
         self.assertEqual(source["audio_url"],"https://cdn.example/audio.m4a")
         self.assertEqual(source["headers"]["User-Agent"],"Extractor")

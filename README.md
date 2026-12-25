@@ -2,6 +2,10 @@
 
 Передає YouTube, Twitch і прямі відеопотоки на Panasonic або Samsung (Tizen, DLNA) через локальну мережу.
 
+Запустити можна через Python або Docker. Обидва варіанти використовують порт 7730, тому одночасно не працюють; налаштування, збережені посилання й журнал у `.runtime/` спільні.
+
+## Запуск через Python
+
 Потрібні Python 3.13, `ffmpeg` з `drawtext`/freetype (у Homebrew це `ffmpeg-full`; звичайний `ffmpeg` його не має), `yt-dlp` і `deno`:
 
 ```sh
@@ -10,6 +14,24 @@ PATH="$(brew --prefix ffmpeg-full)/bin:$PATH" python3 app.py
 ```
 
 На Windows один раз запустіть `install.bat`, далі запускайте сервер через `run.bat`.
+
+## Запуск через Docker
+
+Телевізор має знати адресу комп’ютера, тому спершу запишіть її в `.env`. На macOS:
+
+```sh
+printf 'TVCAST_HOST=%s.local\n' "$(scutil --get LocalHostName)" > .env
+```
+
+На Windows і Linux вкажіть IP комп’ютера в локальній мережі: `TVCAST_HOST=192.168.1.20`. Потім:
+
+```sh
+docker compose up -d --build
+```
+
+На macOS Docker потрібен дозвіл «Локальна мережа». Внутрішні підмережі Docker не повинні перекривати домашню. Щоб оновити `yt-dlp`, виконайте `docker compose build --pull --no-cache` і знову `docker compose up -d`.
+
+## Використання
 
 Панель: <http://localhost:7730>.
 
@@ -33,7 +55,7 @@ PATH="$(brew --prefix ffmpeg-full)/bin:$PATH" python3 app.py
 
 На цьому Panasonic повідомлення `X_ScreenState=off` спостерігалося при ввімкненому екрані. Воно не використовується як доказ режиму очікування; непідтверджене живлення показується як невідоме. Samsung не повідомляє стан екрана, тому для нього живлення завжди невідоме.
 
-Зупинка: `Ctrl+C`.
+Зупинка: `Ctrl+C`, а для Docker — `docker compose down`.
 
 Перевірки:
 

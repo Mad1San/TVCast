@@ -1,7 +1,7 @@
 import json
 import threading
 
-from media_source import validate_source
+from .media_source import validate_source
 
 LIMIT = 200
 
